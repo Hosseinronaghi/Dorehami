@@ -1,0 +1,12 @@
+{
+  "warm_p95_ms": 97,
+  "users": 24,
+  "requests": 360,
+  "errors": 0,
+  "seconds": 15,
+  "p50_ms": 48,
+  "p95_ms": 96,
+  "min_queries": 13,
+  "max_queries": 15,
+  "mean_queries": 13.1
+}

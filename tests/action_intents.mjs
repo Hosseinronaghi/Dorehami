@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import '../assets/js/action-intents.js';
+let calls=0,resolve,serial=0;
+const intents=new globalThis.OPGActionIntents(async()=>{calls++;return await new Promise(r=>{resolve=r;});},()=>`intent-${++serial}`);
+const first=intents.run('game',{action:'pass'});
+const second=intents.run('game',{action:'pass'});
+assert.equal(first,second);await Promise.resolve();assert.equal(calls,1);resolve({ok:true});await first;
+const ids=[];let fail=true;
+const retry=new globalThis.OPGActionIntents(async(path,body)=>{ids.push(body.request_id);if(fail){fail=false;throw new TypeError('connection lost');}return {ok:true};},()=>`retry-${++serial}`);
+await assert.rejects(retry.run('judge',{action:'adjust_score'}));await retry.run('judge',{action:'adjust_score'});assert.equal(ids[0],ids[1]);
+await retry.run('judge',{action:'adjust_score'});assert.notEqual(ids[1],ids[2]);
+const rejected=[];
+const invalid=new globalThis.OPGActionIntents(async(path,body)=>{rejected.push(body.request_id);throw Object.assign(new Error('stale state'),{status:400});},()=>`invalid-${++serial}`);
+await assert.rejects(invalid.run('game',{action:'spin'}));await assert.rejects(invalid.run('game',{action:'spin'}));assert.notEqual(rejected[0],rejected[1]);
+console.log('PASS — pending double-submit, ambiguous retry, new intent, rejected intent.');

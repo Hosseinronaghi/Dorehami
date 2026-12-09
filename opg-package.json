@@ -1,0 +1,17 @@
+{
+  "package": "online-party-games",
+  "name": "بازی‌های دورهمی آنلاین",
+  "version": "3.3.0-rc2",
+  "min_version": "3.2.1",
+  "required_files": [
+    "config/config.php",
+    "includes/bootstrap.php",
+    "admin/index.php",
+    "assets/js/app.js",
+    "assets/js/room.js"
+  ],
+  "manifest": "build-manifest.json",
+  "migrations": [
+    "update/migrate.php"
+  ]
+}
