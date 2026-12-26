@@ -1,0 +1,55 @@
+.card-scores { max-width: 980px; margin-inline: auto; min-width: 0; overflow-wrap: anywhere; }
+.card-scores [hidden] { display: none !important; }
+.cs-header { margin-block: 1rem; }
+.cs-header h1 { margin: 0; font-size: clamp(1.3rem, 4vw, 2rem); }
+.cs-header p, .cs-guide > p, .cs-hint { color: var(--muted); margin-block: .4rem; }
+.cs-stack, .cs-form { display: grid; gap: 1rem; }
+.cs-panel { min-width: 0; padding: clamp(.8rem, 3vw, 1.35rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.cs-panel h2, .cs-panel h3 { margin-block: 0 .5rem; }
+.cs-guide { margin-block: 1rem; scroll-margin-top: 5rem; }
+.cs-guide details { border-block-start: 1px solid var(--border); padding-block: .75rem; }
+.cs-guide summary, .cs-form summary, .cs-entry summary { cursor: pointer; font-weight: 700; }
+.cs-guide ol { padding-inline-start: 1.5rem; }
+.cs-guide li + li { margin-block-start: .5rem; }
+.cs-guide a { text-decoration: underline; }
+.cs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem; }
+.cs-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.cs-actions .btn { min-height: 44px; white-space: normal; }
+.cs-nav [aria-pressed="true"], .cs-picker [aria-pressed="true"] { background: var(--primary-soft); color: var(--text); border-color: var(--primary); }
+.cs-field { display: grid; gap: .2rem; min-width: 0; font-weight: 700; }
+.cs-field input:not([type=checkbox]), .cs-field select, .cs-field textarea { min-height: 44px; width: 100%; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: .4rem .65rem; }
+.cs-check { display: flex; gap: .55rem; align-items: center; min-height: 44px; }
+.cs-check input { width: 1.2rem; height: 1.2rem; accent-color: var(--primary); flex: none; }
+.cs-penalties { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); }
+.cs-notice:empty { display: none; }
+.cs-notice:not(:empty) { padding: .5rem .8rem; background: var(--surface-2); border-inline-start: 3px solid var(--primary); }
+.cs-score { margin: 0; padding: .55rem .65rem; border: 1px solid var(--border); border-radius: 10px; }
+.cs-score dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cs-picker { display: grid; gap: .6rem; }
+.cs-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: .3rem; }
+.cs-card { min-height: 44px; padding-inline: .1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); line-height: 1.2; }
+.cs-card small { display: block; }
+.cs-card:disabled { opacity: .45; cursor: default; }
+.cs-entry { border-block-start: 1px solid var(--border); padding-block: .75rem; }
+.cs-entry > .cs-grid { margin-block: .6rem; }
+.cs-preview { min-height: 1.75rem; }
+.card-scores { --table:#147565; }
+.card-scores[data-game=shelem] { --table:#8151b8; }
+.card-scores[data-game=twentyOne] { --table:#b35b1f; }
+.card-scores .cs-panel:not(.cs-guide) { border-top:4px solid var(--table); }
+.cs-settings { margin:16px 0; }
+.cs-settings summary,.cs-entry summary { cursor:pointer; padding:8px 0; }
+.cs-score { background:color-mix(in srgb,var(--table) 7%,var(--surface)); }
+.cs-score dd { font-size:1.25rem; }
+.cs-picker .cs-score dd { font-size:.95rem; }
+.cs-card { min-height:64px; border-radius:9px; box-shadow:0 3px 0 var(--border); }
+.cs-card[data-suit=H],.cs-card[data-suit=D] { color:#b51f43; }
+html[data-mode=dark] .cs-card:is([data-suit=H],[data-suit=D]) { color:#ff9eb5; }
+.cs-deck .cs-card[aria-pressed=true] { background:var(--table); color:white; transform:translateY(-3px); }
+.card-scores[data-game=shelem] #csPlay>.cs-panel:first-child>.cs-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.card-scores[data-game=shelem] .cs-score { border-inline-start:4px solid #8151b8; }
+.card-scores[data-game=shelem] .cs-score:nth-child(2) { border-inline-start-color:#168574; }
+.card-scores[data-game=twentyOne] .cs-preview { border:1px dashed var(--table); padding:.8rem; border-radius:14px; }
+.cs-actions [aria-pressed=true] { box-shadow:inset 0 -3px var(--table); }
+.cs-form .cs-field :is(input,select,textarea) { min-width:0; font-size:16px; }
+.cs-picker .cs-grid, .cs-form, .cs-stack, .cs-grid > * { min-width:0; }

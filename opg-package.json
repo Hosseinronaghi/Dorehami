@@ -1,14 +1,23 @@
 {
   "package": "online-party-games",
   "name": "بازی‌های دورهمی آنلاین",
-  "version": "3.3.0-rc2",
-  "min_version": "3.2.1",
+  "version": "3.4.0-rc1",
+  "min_version": "3.3.0-rc2",
   "required_files": [
     "config/config.php",
     "includes/bootstrap.php",
     "admin/index.php",
     "assets/js/app.js",
-    "assets/js/room.js"
+    "assets/js/room.js",
+    "card_scores.php",
+    "assets/js/card-score-engine.js",
+    "assets/js/card-scores.js",
+    "assets/css/card-scores.css",
+    "board_scores.php",
+    "assets/css/board-scores.css",
+    "assets/css/game-tables.css",
+    "assets/js/table-engine.js",
+    "assets/js/board-scores.js"
   ],
   "manifest": "build-manifest.json",
   "migrations": [

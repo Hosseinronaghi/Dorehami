@@ -4,7 +4,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const version='3.3.0-rc2';
+const metadata=JSON.parse(await readFile(path.join(root,'version.json'),'utf8'));
+const version=metadata.version;
 
 const sqlParts=['sql/schema.sql','sql/seeds.sql','sql/content_pack_core_3_0_0.sql','sql/content_pack_dowr_3_0_0.sql','sql/content_pack_media_3_3_0.sql','sql/content_pack_extra_3_3_0.sql'];
 const sql=[];
@@ -29,6 +30,6 @@ async function walk(directory){
   }
 }
 await walk(root);files.sort((a,b)=>a.path.localeCompare(b.path,'en'));
-const manifest={package:'online-party-games',version,algorithm:'sha256',generated_at:'2026-11-05T00:00:00Z',files};
+const manifest={package:'online-party-games',version,algorithm:'sha256',generated_at:metadata.built_at,files};
 await writeFile(path.join(root,'build-manifest.json'),JSON.stringify(manifest,null,2)+'\n','utf8');
 console.log(`Built sql/install.sql and manifest for ${files.length} files.`);

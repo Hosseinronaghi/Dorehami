@@ -31,7 +31,7 @@ if($room['status']!=='waiting'){
     try{$initialGame=(new GameEngine())->state($roomId,(int)$user['id'],false);}
     catch(Throwable $e){$initialGameError=public_error($e);app_log($e,'room_initial_state room='.$roomId.' user='.(int)$user['id']);}
 }
-render_header($room['room_name'],'rooms');
+render_header($room['room_name'],'rooms',['css/game-tables.css']);
 ?>
 <div class="room-page" id="roomApp" data-room-id="<?= $roomId ?>" data-game="<?= e($room['game_slug']) ?>" data-host="<?= $isHost?'1':'0' ?>" data-judge="<?= $isJudge?'1':'0' ?>" data-controller="<?= $canControl?'1':'0' ?>" data-user="<?= (int)$user['id'] ?>">
 <section class="room-info-shell" id="roomInfoShell">
@@ -120,5 +120,5 @@ render_header($room['room_name'],'rooms');
 </div>
 </div>
 <div class="qr-dialog" id="inviteQrDialog" hidden role="dialog" aria-modal="true" aria-labelledby="inviteQrTitle"><div class="qr-dialog-card"><button type="button" class="quick-guide-close" id="inviteQrClose" aria-label="بستن">×</button><h2 id="inviteQrTitle">QR دعوت به بازی</h2><div id="inviteQrCanvas" class="invite-qr"></div><p class="muted">اسکن این کد، لینک دعوت همین بازی را باز می‌کند.</p></div></div>
-<script>window.ROOM_BOOT=<?= json_encode(['id'=>$roomId,'version'=>(int)$room['state_version'],'status'=>$room['status'],'game'=>$room['game_slug'],'teams'=>$teams,'initialGame'=>$initialGame,'initialGameError'=>$initialGameError,'minPlayers'=>(int)($meta['min']??2)],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;</script>
+<script>window.ROOM_BOOT=<?= json_encode(['id'=>$roomId,'version'=>(int)$room['state_version'],'status'=>$room['status'],'game'=>$room['game_slug'],'teams'=>$teams,'members'=>$members,'initialGame'=>$initialGame,'initialGameError'=>$initialGameError,'minPlayers'=>(int)($meta['min']??2)],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;</script>
 <?php render_footer('rooms',['js/action-intents.js','js/game-ui.js','js/qr.js','js/room.js']); ?>

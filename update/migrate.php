@@ -6,6 +6,10 @@ declare(strict_types=1);
  * MySQL DDL may commit implicitly, so operations are additive/repeatable.
  */
 return static function (PDO $pdo, string $fromVersion = '3.2.1', string $toVersion = '3.3.0-rc2'): array {
+    // Card-score history lives in the browser. The rc2 database needs no DDL or data backfill.
+    if (version_compare($fromVersion, '3.3.0-rc2', '>=') && $toVersion === '3.4.0-rc1') {
+        return ['schema_unchanged' => true];
+    }
     $report = [];
     $migrationLock='opg-migrate-'.substr(hash('sha256',(string)$pdo->query('SELECT DATABASE()')->fetchColumn()),0,40);
     $lock=$pdo->prepare('SELECT GET_LOCK(?,0)');$lock->execute([$migrationLock]);

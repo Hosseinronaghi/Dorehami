@@ -2,6 +2,12 @@
   const app=document.getElementById('roomApp'); if(!app) return;
   const roomId=Number(app.dataset.roomId), isHost=app.dataset.host==='1', isJudge=app.dataset.judge==='1', canControl=app.dataset.controller==='1', userId=Number(app.dataset.user), initialRole=isHost?'host':(isJudge?'judge':null);
   window.__ROOM_TEAMS=window.ROOM_BOOT.teams||[];
+  window.__ROOM_MEMBERS=window.ROOM_BOOT.members||[];
+  const renderKeyFor = g => [g.session_id,g.revision,version,!!g.state?.validation_pending].join(':');
+  function olderThanScreen(g) {
+    const [session, revision] = lastRenderKey.split(':').map(Number);
+    return session > g.session_id || (session === Number(g.session_id) && revision > g.revision);
+  }
   let version=Number(window.ROOM_BOOT.version||0),lastMessage=0,lastEvent=0,polling=false,currentTeams=window.ROOM_BOOT.teams||[],lastSoundNonce=0,lastPhase='',lastRenderKey='',roomStatus=window.ROOM_BOOT.status||'waiting',pollTimer=0,lastHeartbeat=0;
   const memberGrid=document.getElementById('memberGrid'),hostMemberList=document.getElementById('hostMemberList');
   const messages=document.getElementById('roomMessages'),events=document.getElementById('roomEvents'),roleRequestList=document.getElementById('roleRequestList');
@@ -74,8 +80,31 @@
     document.getElementById('clearWinnerButton')?.addEventListener('click',()=>judgeAction('clear_winner',{}));
   }
 
-  function formSnapshot(){const snap={__focused:stage?.contains(document.activeElement)};stage?.querySelectorAll('input,textarea,select').forEach((el,i)=>{snap[el.name||el.id||i]={v:el.value,focus:document.activeElement===el,s:el.selectionStart,e:el.selectionEnd}});return snap;}
-  function restoreSnapshot(snap){stage?.querySelectorAll('input,textarea,select').forEach((el,i)=>{const x=snap[el.name||el.id||i];if(!x)return;el.value=x.v;if(x.focus){el.focus({preventScroll:true});try{el.setSelectionRange(x.s,x.e)}catch{}}});}
+  function formSnapshot() {
+    const fields = new Map();
+    for (const field of stage.querySelectorAll('input,textarea,select')) {
+      const key = [field.form?.id, field.name || field.id || field.placeholder].join('/');
+      fields.set(key, {value:field.value, focus:field===document.activeElement,
+        start:field.selectionStart, end:field.selectionEnd});
+    }
+    return {scope:stage.dataset.draftScope, fields, focused:stage.contains(document.activeElement)};
+  }
+
+  function restoreSnapshot(snapshot) {
+    if (stage.dataset.draftScope !== snapshot.scope) return;
+    for (const field of stage.querySelectorAll('input,textarea,select')) {
+      const key = [field.form?.id, field.name || field.id || field.placeholder].join('/');
+      const item = snapshot.fields.get(key);
+      if (!item || field.disabled) continue;
+      if (field.options && !Array.from(field.options).some(option=>option.value===item.value)) continue;
+      field.value = item.value;
+      if (item.focus) {
+        field.focus({preventScroll:true});
+        if (item.start !== null) field.setSelectionRange(item.start,item.end);
+      }
+    }
+  }
+
   function schedulePoll(delay){clearTimeout(pollTimer);if(!window.OPG_ROOM_POLL_STOPPED)pollTimer=setTimeout(pollAll,delay);}
   async function pollAll(){if(window.OPG_ROOM_POLL_STOPPED)return;if(polling)return schedulePoll(500);polling=true;const heartbeat=Date.now()-lastHeartbeat>=30000?1:0;try{const d=await apiFetch(`api/live_state.php?room_id=${roomId}&version=${version}&after_message=${lastMessage}&after_event=${lastEvent}&heartbeat=${heartbeat}`);if(heartbeat)lastHeartbeat=Date.now();setConnected(true);version=d.version;roomStatus=d.room.status;if(roomStatus==='closed'){window.OPG_ROOM_POLL_STOPPED=true;toast('این اتاق بسته شده است.','info');location.href=`${window.OPG.baseUrl}/dashboard.php`;return;}currentTeams=d.room.teams||currentTeams;window.__ROOM_TEAMS=currentTeams;
       const startButton=document.getElementById('startGameButton'),startHint=document.getElementById('waitingStartHint');
@@ -86,7 +115,7 @@
         startButton.setAttribute('aria-disabled',canStart?'false':'true');
         if(startHint)startHint.textContent=canStart?'همه آماده‌اند؛ بازی را شروع کنید.':(!eligible?'تعداد بازیکنان برای شروع کافی نیست.':'در انتظار آماده‌شدن همه بازیکنان…');
       }const nowHost=Number(d.room.host_user_id)===userId;const liveRole=String(d.room.viewer_role||'');if(nowHost!==isHost || (initialRole==='judge')!==(liveRole==='judge') || (initialRole===null && liveRole==='judge')){location.reload();return;}if(d.members)renderMembers(d.members);else if(d.presence&&window.__ROOM_MEMBERS){let presenceChanged=false;for(const p of d.presence){const m=window.__ROOM_MEMBERS.find(x=>Number(x.user_id)===Number(p.user_id));if(m&&Number(m.is_connected??1)!==Number(p.is_connected)){m.is_connected=Number(p.is_connected);presenceChanged=true;}}if(presenceChanged)renderMembers(window.__ROOM_MEMBERS);}if(d.role_requests)renderRoleRequests(d.role_requests);renderMessages(d.messages);renderEvents(d.events);document.getElementById('roomLockBadge').textContent=Number(d.room.is_locked)?'قفل‌شده':'باز';
-      const g=d.game;if(g?.server_time)window.GameClock?.sync?.(g.server_time);if(g?.active){const s=g.state||{};const renderKey=`${g.session_id}:${g.revision}:${version}:${!!g.state?.validation_pending}`;if(renderKey!==lastRenderKey){const prevPhase=lastPhase;const snap=formSnapshot();window.GameUI.render(stage,g,{roomId,userId,isHost:g.is_host,isJudge:g.is_judge,canControl:g.can_control,players:window.__ROOM_MEMBERS||[],action:gameAction});restoreSnapshot(snap);renderJudgePanel(g);lastRenderKey=renderKey;if(prevPhase&&prevPhase!==s.phase&&!snap.__focused)stage.focus({preventScroll:true});}const nonce=Number(s.sound_nonce||0);if(nonce&&nonce!==lastSoundNonce){lastSoundNonce=nonce;playSound(s.sound_event||'round_start');}lastPhase=s.phase;}
+      const g=d.game;if(g?.server_time)window.GameClock?.sync?.(g.server_time);if(g?.active && !olderThanScreen(g)){const s=g.state||{};const renderKey=renderKeyFor(g);if(renderKey!==lastRenderKey){const prevPhase=lastPhase;const snap=formSnapshot();window.GameUI.render(stage,g,{roomId,userId,isHost:g.is_host,isJudge:g.is_judge,canControl:g.can_control,players:window.__ROOM_MEMBERS||[],action:gameAction});restoreSnapshot(snap);renderJudgePanel(g);lastRenderKey=renderKey;if(prevPhase&&prevPhase!==s.phase&&!snap.focused)stage.focus({preventScroll:true});}const nonce=Number(s.sound_nonce||0);if(nonce&&nonce!==lastSoundNonce){lastSoundNonce=nonce;playSound(s.sound_event||'round_start');}lastPhase=s.phase;}
       const sensitive=['playing','question','acting','guessing','voting','night','day_vote','writing','challenge','discussion'].includes(g?.state?.phase);let delay=Number(window.OPG.pollingInterval||1000);if(window.OPG.adaptivePolling&&!sensitive)delay=Number(window.OPG.slowPollingInterval||3000);if(document.hidden)delay=Math.max(delay,10000);schedulePoll(delay);
     }catch(e){setConnected(false);schedulePoll(document.hidden?15000:5000);}finally{polling=false;}}
   document.addEventListener('visibilitychange',()=>schedulePoll(document.hidden?10000:150));
@@ -96,11 +125,11 @@
       try{
         const d=await apiFetch(`api/game_state.php?room_id=${roomId}&_=${Date.now()}`);
         const g=d.game;
-        if(g?.active){
+        if(g?.active && !olderThanScreen(g)){
           window.GameUI.render(stage,g,{roomId,userId,isHost:g.is_host,isJudge:g.is_judge,canControl:g.can_control,players:window.__ROOM_MEMBERS||[],action:gameAction});
           renderJudgePanel(g);
           const s=g.state||{};
-          lastRenderKey=`${g.session_id}:${g.revision}:${version}:${!!g.state?.validation_pending}`;
+          lastRenderKey=renderKeyFor(g);
           lastPhase=s.phase||'';
           return g;
         }
@@ -119,17 +148,17 @@
     const promise=performRoomAction(action,extra).finally(()=>{roomPending.delete(key);if(button){button.disabled=!!wasDisabled;button.removeAttribute('aria-busy');}});
     roomPending.set(key,promise);return promise;
   }
-  async function performRoomAction(action,extra={}){try{const startButton=document.getElementById('startGameButton');if(action==='start'&&startButton){startButton.disabled=true;startButton.innerHTML='در حال شروع...';}const d=await apiFetch('api/room_action.php',{method:'POST',body:{room_id:roomId,action,...extra}});toast(d.message||'انجام شد','success');if(action==='leave'||action==='close_room'){window.OPG_ROOM_POLL_STOPPED=true;location.href=`${window.OPG.baseUrl}/dashboard.php`;return;}if(action==='restart_room'){window.OPG_ROOM_POLL_STOPPED=true;location.replace(`${window.OPG.baseUrl}/room.php?id=${roomId}`);return d;}if(action==='ready')playSound(extra.ready?'ready':'unready');if(action==='start'){roomStatus='playing';window.ROOM_BOOT.status='playing';playSound('game_start');if(d.game?.active){window.GameClock?.sync?.(d.game.server_time);window.GameUI.render(stage,d.game,{roomId,userId,isHost:d.game.is_host,isJudge:d.game.is_judge,canControl:d.game.can_control,players:window.__ROOM_MEMBERS||[],action:gameAction});renderJudgePanel(d.game);const s=d.game.state||{};lastRenderKey=`${d.game.session_id}:${d.game.revision}:${version}`;lastPhase=s.phase||'';schedulePoll(250);return d;}stage.innerHTML='<div class="alert alert-error"><strong>مرحله نخست ساخته نشد.</strong><p>اتاق به‌صورت خودکار به حالت قابل بازیابی برمی‌گردد.</p><button class="btn btn-soft" type="button" data-reload-room>بازخوانی اتاق</button></div>';stage.querySelector('[data-reload-room]')?.addEventListener('click',()=>location.reload());window.OPGReportError?.({message:'Start API returned without active initial game state',source:'room.js/start',room_id:roomId});schedulePoll(250);return d;}else{await pollAll();}}catch(e){toast(e.message,'error');const startButton=document.getElementById('startGameButton');if(startButton){startButton.disabled=false;startButton.innerHTML='▶ شروع بازی';}throw e;}}
+  async function performRoomAction(action,extra={}){try{const startButton=document.getElementById('startGameButton');if(action==='start'&&startButton){startButton.disabled=true;startButton.innerHTML='در حال شروع...';}const d=await apiFetch('api/room_action.php',{method:'POST',body:{room_id:roomId,action,...extra}});toast(d.message||'انجام شد','success');if(action==='leave'||action==='close_room'){window.OPG_ROOM_POLL_STOPPED=true;location.href=`${window.OPG.baseUrl}/dashboard.php`;return;}if(action==='restart_room'){window.OPG_ROOM_POLL_STOPPED=true;location.replace(`${window.OPG.baseUrl}/room.php?id=${roomId}`);return d;}if(action==='ready')playSound(extra.ready?'ready':'unready');if(action==='start'){roomStatus='playing';window.ROOM_BOOT.status='playing';playSound('game_start');if(d.game?.active){window.GameClock?.sync?.(d.game.server_time);window.GameUI.render(stage,d.game,{roomId,userId,isHost:d.game.is_host,isJudge:d.game.is_judge,canControl:d.game.can_control,players:window.__ROOM_MEMBERS||[],action:gameAction});renderJudgePanel(d.game);const s=d.game.state||{};lastRenderKey=renderKeyFor(d.game);lastPhase=s.phase||'';schedulePoll(250);return d;}stage.innerHTML='<div class="alert alert-error"><strong>مرحله نخست ساخته نشد.</strong><p>اتاق به‌صورت خودکار به حالت قابل بازیابی برمی‌گردد.</p><button class="btn btn-soft" type="button" data-reload-room>بازخوانی اتاق</button></div>';stage.querySelector('[data-reload-room]')?.addEventListener('click',()=>location.reload());window.OPGReportError?.({message:'Start API returned without active initial game state',source:'room.js/start',room_id:roomId});schedulePoll(250);return d;}else{await pollAll();}}catch(e){toast(e.message,'error');const startButton=document.getElementById('startGameButton');if(startButton){startButton.disabled=false;startButton.innerHTML='▶ شروع بازی';}throw e;}}
   async function sendIntent(path,action,payload){
     if(sending)return;
     sending=true;busy(true);
     try{
       const d=await intents.run(path,{room_id:roomId,action,payload});
       toast(d.message||'انجام شد','success');
-      if(d.state?.active){
+      if(d.state?.active && !olderThanScreen(d.state)){
         window.GameClock?.sync?.(d.state.server_time);
         window.GameUI.render(stage,d.state,{roomId,userId,isHost:d.state.is_host,isJudge:d.state.is_judge,canControl:d.state.can_control,players:window.__ROOM_MEMBERS||[],action:gameAction});
-        renderJudgePanel(d.state);lastRenderKey=`${d.state.session_id}:${d.state.revision}:${version}`;
+        renderJudgePanel(d.state);lastRenderKey=renderKeyFor(d.state);
         const s=d.state.state||{},nonce=Number(s.sound_nonce||0);
         if(nonce&&nonce!==lastSoundNonce){lastSoundNonce=nonce;playSound(s.sound_event||'round_start');}
         lastPhase=s.phase||lastPhase;
@@ -178,7 +207,7 @@
     const initial=window.ROOM_BOOT?.initialGame;
     if(initial?.active){
       window.GameUI.render(stage,initial,{roomId,userId,isHost:initial.is_host,isJudge:initial.is_judge,canControl:initial.can_control,players:window.__ROOM_MEMBERS||[],action:gameAction});
-      renderJudgePanel(initial);const st=initial.state||{};lastPhase=st.phase||'';lastRenderKey=`${initial.session_id}:${initial.revision}:${version}`;
+      renderJudgePanel(initial);const st=initial.state||{};lastPhase=st.phase||'';lastRenderKey=renderKeyFor(initial);
     } else if(window.ROOM_BOOT?.status!=='waiting' && !window.ROOM_BOOT?.initialGameError){
       window.OPGReportError?.({message:'Initial game state missing on active room',source:'room.js/bootstrap',room_id:roomId});
       stage.innerHTML='<div class="alert alert-warning"><strong>وضعیت بازی ناقص بود.</strong><p>سیستم در حال بازیابی اتاق است؛ چند لحظه بعد دوباره بررسی می‌شود.</p><button class="btn btn-soft" type="button" onclick="location.reload()">بازخوانی اتاق</button></div>';

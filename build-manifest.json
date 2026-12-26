@@ -1,8 +1,8 @@
 {
   "package": "online-party-games",
-  "version": "3.3.0-rc2",
+  "version": "3.4.0-rc1",
   "algorithm": "sha256",
-  "generated_at": "2026-11-05T00:00:00Z",
+  "generated_at": "2026-12-25T00:00:00Z",
   "files": [
     {
       "path": ".gitignore",
@@ -530,6 +530,21 @@
       "sha256": "2664a2df054ef6a6de44e2e87f0369734ac60fcd88ebca8aa31b5127191e8bfe"
     },
     {
+      "path": "assets/css/board-scores.css",
+      "size": 5387,
+      "sha256": "94e24033616d60e52bbf6b8a6b470377e5220f007955df04635b553c58bcf71a"
+    },
+    {
+      "path": "assets/css/card-scores.css",
+      "size": 4326,
+      "sha256": "dbe576d23081650917b207210480fba881fedd85eb3de579154d949bbf865b91"
+    },
+    {
+      "path": "assets/css/game-tables.css",
+      "size": 8272,
+      "sha256": "195e75c163a3344ef9a9b76e60c803f9e816e23c8a3f205d396570d5316a5c4d"
+    },
+    {
       "path": "assets/css/reliability.css",
       "size": 1010,
       "sha256": "9f4bb68a55d567a0e2392014379a69bc13cc28d6363af6cdbdb641fc697a9d49"
@@ -785,14 +800,29 @@
       "sha256": "403f38f9571b971da5fec0a8fb9bb4bd90974684a6b3bdced0c0575d7f3b1de9"
     },
     {
+      "path": "assets/js/board-scores.js",
+      "size": 22572,
+      "sha256": "649d82eebd95b44b849e839b087cd49f6eea0b6d8808b63651e123954a2c796b"
+    },
+    {
+      "path": "assets/js/card-score-engine.js",
+      "size": 8105,
+      "sha256": "b3e6cea040543f8ff8bf12d13b0a037f67f07a8a6d95498081f0d2d00ac755b5"
+    },
+    {
+      "path": "assets/js/card-scores.js",
+      "size": 25818,
+      "sha256": "303c3a7a240f9a7a7d73c45de2aa120c616a626151792ea1df16f6a1ad76eb80"
+    },
+    {
       "path": "assets/js/create-room.js",
       "size": 5292,
       "sha256": "8c00d55366855800c6cca14f9b6c19789624a5c75515cdc41f99c6615e5435ce"
     },
     {
       "path": "assets/js/game-ui.js",
-      "size": 36717,
-      "sha256": "e08671c38ae534da0bd25f618a68c3cc13b03c31fd4b4d4a37e9d9bc740a624a"
+      "size": 40594,
+      "sha256": "a9aed9c1130736d14fe753711b2acf5b0607f76e3c98fcdadbe610dd9c91a05e"
     },
     {
       "path": "assets/js/join-room.js",
@@ -816,8 +846,13 @@
     },
     {
       "path": "assets/js/room.js",
-      "size": 32521,
-      "sha256": "a71d18bf296b5ba665df37382ddec82546e374ec34f50f2d5b913a8278c67289"
+      "size": 33346,
+      "sha256": "76baf9e778d44a152092548f9f1bed8901c0aa3468d3aa5280e78d87ece7384e"
+    },
+    {
+      "path": "assets/js/table-engine.js",
+      "size": 7941,
+      "sha256": "0f81cdac54f919c07ef6a415eff68ec64ab475331b2ae6556e6f56c7ba18339e"
     },
     {
       "path": "assets/sounds/click.mp3",
@@ -940,9 +975,19 @@
       "sha256": "31b265ca7df6e9352caab33a4a6579e09a8a50becfb04db0261c1a14bbbc158f"
     },
     {
+      "path": "board_scores.php",
+      "size": 14466,
+      "sha256": "9ebae9e8c43f8ae722e6cd388515041bb237f9df1f7a154c15adb909ce7a56ac"
+    },
+    {
+      "path": "card_scores.php",
+      "size": 10600,
+      "sha256": "0b0fd8ff640854c443fcee9da328f9e517afc99f5671e70a4e930ed85ac9fb0e"
+    },
+    {
       "path": "CHANGELOG.md",
-      "size": 7146,
-      "sha256": "86ff9ade2caa356de0a5bf569b5f988d0bc8ff5cb8ea3b50175b3dd5134707c7"
+      "size": 8448,
+      "sha256": "6fd36e6aeb275fa123a7dde0f785730636ef192ed99c477f302d984cac1b783d"
     },
     {
       "path": "classes/.htaccess",
@@ -1031,8 +1076,8 @@
     },
     {
       "path": "classes/GameEngine.php",
-      "size": 38372,
-      "sha256": "8645e377c938c60b4f5b8c442e1dca1c93c4a3af3971645c9553b4e3f4692bfa"
+      "size": 38492,
+      "sha256": "63a4697349e85387f4dbca1ccaa6d641fbbb456254d5669cae2934f71c6c7134"
     },
     {
       "path": "classes/GeminiProvider.php",
@@ -1107,7 +1152,7 @@
     {
       "path": "config/config.php",
       "size": 1168,
-      "sha256": "5a15e8c78b3c7af1af0e4b871a3d1e9733f1367e93ebfaa89c410e39c6b4b971"
+      "sha256": "346b3288046611165d7f551044a334b243d2791443a7eebf2498379d9fe26c3b"
     },
     {
       "path": "config/database.php",
@@ -1241,8 +1286,8 @@
     },
     {
       "path": "games.php",
-      "size": 3117,
-      "sha256": "7337acfa8d00aa98ac16879b914e2ee198517d8e6051192c128db312b66445c3"
+      "size": 3369,
+      "sha256": "abec2216cc0d7ceb17f761a442c637506aaa3c3b75c0c4d799d82e219a17c300"
     },
     {
       "path": "games/config.php",
@@ -1266,8 +1311,8 @@
     },
     {
       "path": "games/modules/DowrGame.php",
-      "size": 22483,
-      "sha256": "12bbb30c73e911b527b38875b3043e0b19df1f2c515cff974027d30ee4645191"
+      "size": 22630,
+      "sha256": "81ea802d6092b2f1ace3aeb5cd24b66ccddb82e9fd311237e5b0b61a88188637"
     },
     {
       "path": "games/modules/GameModuleInterface.php",
@@ -1286,8 +1331,8 @@
     },
     {
       "path": "games/modules/MafiaGame.php",
-      "size": 17979,
-      "sha256": "23a95c11237b1e92d3ecd11c711c0e81a8cb44d755b9ae7b2fc57fc97c68189d"
+      "size": 18101,
+      "sha256": "1f3fbb06be6036c29a863d9fab4980bc55ac6b109514d01764f345ce2ae219e1"
     },
     {
       "path": "games/modules/NameFamilyGame.php",
@@ -1356,8 +1401,8 @@
     },
     {
       "path": "includes/layout.php",
-      "size": 10161,
-      "sha256": "dff7eb84e81f66673e7dce0491721975f1a7960449d239112864a80c5ccefc60"
+      "size": 10598,
+      "sha256": "446c42dfd270791ae19dad3e184c3dd39e6c6e7dc2bd8030f10b88e2b414897c"
     },
     {
       "path": "includes/room_lookup_compat.php",
@@ -1371,8 +1416,8 @@
     },
     {
       "path": "index.php",
-      "size": 2518,
-      "sha256": "a63b183d9b68ec0cbbeaababf8002f9f5f710b27d61424cb70d9e632b503b66c"
+      "size": 2753,
+      "sha256": "18f7d6fc8888bc941d93428264b6b4f24aff6dff4b9d64c51ac521533be6cd69"
     },
     {
       "path": "install/index.php",
@@ -1421,8 +1466,8 @@
     },
     {
       "path": "opg-package.json",
-      "size": 385,
-      "sha256": "109a88e217d96c4fc7d4098c83c8410172f48eb257c60cf8526c9e7e10b5e9cc"
+      "size": 675,
+      "sha256": "8e79ef5b862c581044e6d2e21f76e4c00198304bb61d78a0e616d6bc4e2411ee"
     },
     {
       "path": "private_chat.php",
@@ -1436,8 +1481,8 @@
     },
     {
       "path": "README.md",
-      "size": 2459,
-      "sha256": "f9fa8b6058f5fbfb4679aff8d62d0d941d68a70ae69b14c0aee2bceeee3a039e"
+      "size": 4822,
+      "sha256": "0ab07df55f54a399800de00f8dd00a6e770836662e8bc6a855ca7d060b04d347"
     },
     {
       "path": "record_detail.php",
@@ -1486,8 +1531,8 @@
     },
     {
       "path": "room.php",
-      "size": 19060,
-      "sha256": "e24025d23cc39100ccb18b5a1f0a94f12151d0e068c3e553ec9de26466604a54"
+      "size": 19104,
+      "sha256": "35fac50412af78243674ae0077a8647a5388b241e39596ca9ef6bedb7c739a57"
     },
     {
       "path": "rooms.php",
@@ -1522,12 +1567,12 @@
     {
       "path": "sql/install.sql",
       "size": 365289,
-      "sha256": "b6693df5c2e41cc28a3ad7b3cf95a6e4cf7bf29941228c03f18adb0304d470c6"
+      "sha256": "27b5bdeb8367407e19877187b1b121ef10f460fb4f49a95ae54847f075e49e3a"
     },
     {
       "path": "sql/schema.sql",
       "size": 19691,
-      "sha256": "29295c7cff84f830144dffd8aeafeeca765a8e776cf4f2c4beb0a0aeb0fc7b2e"
+      "sha256": "11607cfa695457f2bc117ca40c3abdff0ac57f68ed358613f8918085854cb7fe"
     },
     {
       "path": "sql/seeds.sql",
@@ -1542,7 +1587,7 @@
     {
       "path": "sw.js",
       "size": 796,
-      "sha256": "339cd5049e9feff77077dbeed7b39c0aea23a96a0686956b74dfecd9da6464aa"
+      "sha256": "dbd8f9319b4361e212a839b1bb7aa0d5b3b60d66adaa5193ef0c3ab8e177340d"
     },
     {
       "path": "tests/.htaccess",
@@ -1571,13 +1616,23 @@
     },
     {
       "path": "tests/build_release.mjs",
-      "size": 2107,
-      "sha256": "c084447d114dd954870a834e5cf87e9f513880f8d312070a66f21984565631f7"
+      "size": 2189,
+      "sha256": "c3ba332348c43c7365ec4d3c77628b151217db1c2c1a9f13477e4ec4b9e14c9c"
+    },
+    {
+      "path": "tests/card_scores_browser.cjs",
+      "size": 7300,
+      "sha256": "7910d3b0638bbeedca42d642cd17763d6e9e737f20b6beadb43868bf0abb0eae"
+    },
+    {
+      "path": "tests/card_scores.cjs",
+      "size": 5667,
+      "sha256": "5ba9eeded87eaedffb0a0d3003f980501b127e1cd553a4cf1f3c919069b32ba8"
     },
     {
       "path": "tests/client_regressions.mjs",
-      "size": 2339,
-      "sha256": "aa9b3451eeaafc7a35f0eb5195dbd6408d515c0fc7236d6643b81a5db82e1ac8"
+      "size": 3068,
+      "sha256": "6610bb5fbe8354617aedf1aab72ebed2c1a5145c609b5d466f3747424c47f562"
     },
     {
       "path": "tests/clock_source.mjs",
@@ -1606,8 +1661,8 @@
     },
     {
       "path": "tests/release_static.mjs",
-      "size": 12350,
-      "sha256": "82a95b0bcb4c07ba2fd0901a5860f07faea6e8099c3d584a150b88dfb320e2c0"
+      "size": 12376,
+      "sha256": "4ec5c77e48320890e353be5fdec3376f8af15f82e185ce9495f28172cf262a36"
     },
     {
       "path": "tests/run_local_qa.sh",
@@ -1630,6 +1685,16 @@
       "sha256": "b1c09b1485df63432dd23303e71a7489494290972666e41fe1958d5d6f1d2a08"
     },
     {
+      "path": "tests/table_browser.cjs",
+      "size": 8397,
+      "sha256": "319a5feb43fc747372317234fae40b49a830fd929097e832f0f585f83d98eca9"
+    },
+    {
+      "path": "tests/table_scores.cjs",
+      "size": 4573,
+      "sha256": "14b6a1e3e8689a8f89da8c37995f4d9a9df7b1bfb9f61af0b02939db6a3f7793"
+    },
+    {
       "path": "tests/view_privacy.php",
       "size": 2421,
       "sha256": "36c54a72e3e49909102e66fdf6ec9b6f672b2cd8167ac8264efe6cfe7f9834e9"
@@ -1646,8 +1711,8 @@
     },
     {
       "path": "update/migrate.php",
-      "size": 15272,
-      "sha256": "2688b520be06fc733ff10b0e30c697cec762f323fcd6abcbabdb1335be7a83fc"
+      "size": 15509,
+      "sha256": "f7251a3b2e4ddfa570222abb4da949a74d986b46af2d5623a0876bfafbc34ea4"
     },
     {
       "path": "uploads/.htaccess",
@@ -1661,8 +1726,8 @@
     },
     {
       "path": "version.json",
-      "size": 177,
-      "sha256": "2d5ce7ccac58697b74de6260d3cc79eb02a830ac0641c21a53afd2d16fa9dfce"
+      "size": 182,
+      "sha256": "860d67b5d23f763db34a2f1b1ef27af8bdf414de3ee2b5fc416aa7ca6362762c"
     }
   ]
 }

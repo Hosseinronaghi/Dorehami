@@ -41,7 +41,7 @@ function avatar(array $user, string $class = 'avatar'): string
     return '<img class="' . e($class) . '" src="' . e(avatar_url($user)) . '" alt="' . e($user['display_name'] ?? '') . '">';
 }
 
-function render_header(string $title = '', string $active = ''): void
+function render_header(string $title = '', string $active = '', array $styles = []): void
 {
     $user = current_user();
     $pageTitle = $title ? $title . ' | ' . APP_NAME : APP_NAME;
@@ -56,6 +56,7 @@ function render_header(string $title = '', string $active = ''): void
     echo '<link rel="icon" href="' . e(asset('icons/app.svg')) . '">';
     echo '<link rel="stylesheet" href="' . e(asset('css/app.css?v=' . APP_VERSION)) . '">';
     echo '<link rel="stylesheet" href="' . e(asset('css/reliability.css?v=' . APP_VERSION)) . '">';
+    foreach ($styles as $style) echo '<link rel="stylesheet" href="' . e(asset($style . '?v=' . APP_VERSION)) . '">';
     echo '<script>window.OPG=' . json_encode([
         'baseUrl'=>base_url(), 'csrf'=>csrf_token(), 'pollingInterval'=>$poll,
         'userId'=>(int)($user['id'] ?? 0), 'version'=>APP_VERSION, 'slowPollingInterval'=>$slowPoll, 'adaptivePolling'=>setting('adaptive_polling_enabled','1')==='1',
@@ -77,6 +78,8 @@ function render_header(string $title = '', string $active = ''): void
         'games'=>['بازی‌ها','games.php','games'],
         'rooms'=>['اتاق‌ها','rooms.php','rooms'],
         'records'=>['رکوردها','records.php','trophy'],
+        'card_scores'=>['امتیازشمار حضوری','card_scores.php','trophy'],
+        'board_scores'=>['بازی‌های رومیزی','board_scores.php','games'],
         'friends'=>['دوستان','friends.php','users'],
         'messages'=>['پیام‌ها','messages.php','message'],
         'help'=>['راهنما','help.php','help'],
@@ -122,7 +125,7 @@ function render_footer(string $active = '', array $scripts = []): void
     echo '<button type="button" data-mobile-more-toggle aria-expanded="false">' . icon('more') . '<span>بیشتر</span></button>';
     echo '</nav>';
     echo '<div class="mobile-more-backdrop" data-mobile-more-close hidden></div><aside class="mobile-more-sheet" id="mobileMoreSheet" hidden aria-label="دسترسی‌های بیشتر"><header><strong>دسترسی‌های بیشتر</strong><button type="button" class="icon-btn" data-mobile-more-close aria-label="بستن">×</button></header><nav>';
-    foreach ([['پیام‌ها','messages.php','message'],['دوستان','friends.php','users'],['راهنما','help.php','help'],['پروفایل','profile.php','user']] as $item) {
+    foreach ([['امتیازشمار حضوری','card_scores.php','trophy'],['بازی‌های رومیزی','board_scores.php','games'],['پیام‌ها','messages.php','message'],['دوستان','friends.php','users'],['راهنما','help.php','help'],['پروفایل','profile.php','user']] as $item) {
         echo '<a href="' . e(url($item[1])) . '">' . icon($item[2]) . '<span>' . e($item[0]) . '</span></a>';
     }
     if (is_admin($user)) echo '<a href="' . e(url('admin/index.php')) . '">' . icon('settings') . '<span>مدیریت</span></a>';

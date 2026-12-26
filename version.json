@@ -1,7 +1,7 @@
 {
   "project": "online_party_games",
-  "version": "3.3.0-rc2",
-  "db_version": "3.3.0-rc2",
-  "release": "verified-stability-and-assets",
-  "built_at": "2026-11-05T00:00:00Z"
+  "version": "3.4.0-rc1",
+  "db_version": "3.4.0-rc1",
+  "release": "tabletop-companions-and-game-views",
+  "built_at": "2026-12-25T00:00:00Z"
 }

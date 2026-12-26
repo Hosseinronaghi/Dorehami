@@ -158,11 +158,13 @@ final class GameEngine
             $repaired=$this->repairOrphanedActiveRoom($roomId,$room);
             return ['active'=>false,'room_status'=>$repaired?'waiting':$roomStatus,'repaired'=>$repaired];
         }
-        $players = $this->sessionRoster((int)$session['id'],$roomId);
-        $viewer = (new UserService())->find($viewerId) ?? throw new RuntimeException('کاربر پیدا نشد.');
-        $viewer['room_role']=$member['room_role'];
+        // Views use the authenticated member's identity and role. Actions still load the session roster.
+        if ((int)$member['user_id'] !== $viewerId || (int)$member['room_id'] !== $roomId) {
+            throw new RuntimeException('عضویت اتاق معتبر نیست.');
+        }
+        $viewer = ['id'=>$viewerId, 'room_role'=>$member['room_role']];
         $state = json_decode_array($session['state_json']);
-        $view = $this->module($room['game_slug'])->view($state,$room,$players,$viewer);
+        $view = $this->module($room['game_slug'])->view($state,$room,[],$viewer);
         if(!empty($view['validation_pending'])&&time()-(int)($view['validation_queued_at']??0)>120){$view['validation_pending']=false;$view['validation_note']='کمک‌داوری در دسترس نبود؛ امتیاز اولیه و اصلاح انسانی معتبرند.';}
         return [
             'active'=>true,'session_id'=>(int)$session['id'],'game'=>$room['game_slug'],'status'=>$session['status'],

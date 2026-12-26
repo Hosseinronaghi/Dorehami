@@ -359,7 +359,7 @@ CREATE TABLE IF NOT EXISTS account_recovery_codes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Version marker
-INSERT INTO settings(setting_key,setting_value,updated_at) VALUES ('app_db_version','3.3.0-rc2',NOW())
+INSERT INTO settings(setting_key,setting_value,updated_at) VALUES ('app_db_version','3.4.0-rc1',NOW())
 ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_at=NOW();
 
 

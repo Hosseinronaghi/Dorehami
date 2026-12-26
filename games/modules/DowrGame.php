@@ -231,10 +231,14 @@ final class DowrGame extends AbstractGameModule
                 $rows[]=['type'=>'player','id'=>(int)$id,'time'=>$time,'raw_time'=>$rawTime,'turns'=>$turns,'correct'=>(int)($correct[$u]??0),'passes'=>(int)($passes[$u]??0),'best_streak'=>(int)($best[$u]??0),'score'=>(int)($state['scores'][$u]??0)];
             }
         }
-        usort($rows,static function(array $a,array $b):int{
+        $compare = static function(array $a,array $b):int{
             return ($a['time']<=>$b['time']) ?: ($b['correct']<=>$a['correct']) ?: ($a['passes']<=>$b['passes']) ?: ($b['best_streak']<=>$a['best_streak']) ?: ($b['score']<=>$a['score']);
-        });
-        foreach($rows as $i=>&$row)$row['rank']=$i+1;unset($row);
+        };
+        usort($rows, $compare);
+        foreach ($rows as $i => $row) {
+            $tied = $i > 0 && $compare($rows[$i-1], $row) === 0;
+            $rows[$i]['rank'] = $tied ? $rows[$i-1]['rank'] : $i+1;
+        }
         return $rows;
     }
 

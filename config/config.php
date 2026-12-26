@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'بازی‌های دورهمی آنلاین';
-const APP_VERSION = '3.3.0-rc2';
+const APP_VERSION = '3.4.0-rc1';
 const APP_TIMEZONE = 'Asia/Tehran';
 const APP_DEBUG = false;
 const DB_CHARSET = 'utf8mb4';

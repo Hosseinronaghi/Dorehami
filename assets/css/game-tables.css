@@ -1,0 +1,94 @@
+/* Each room uses the existing local artwork and its own play surface. */
+#roomApp { --ink:#4960ba; }
+#roomApp[data-game=name_family] { --ink:#21795d; }
+#roomApp[data-game=spy] { --ink:#a2344b; }
+#roomApp[data-game=dowr] { --ink:#087768; }
+#roomApp[data-game=pantomime] { --ink:#a13664; }
+#roomApp[data-game=truth_dare] { --ink:#9235a7; }
+#roomApp[data-game=mafia] { --ink:#484a90; }
+#roomApp[data-game=twenty_questions] { --ink:#116d99; }
+#roomApp[data-game=lip_reading] { --ink:#a95223; }
+#roomApp[data-game=complete_sentence] { --ink:#805434; }
+#roomApp[data-game=guess_image] { --ink:#30696b; }
+#roomApp[data-game=guess_song] { --ink:#8544a8; }
+#roomApp[data-game=guess_movie] { --ink:#ac3836; }
+#roomApp[data-game=quiz] { --ink:#325dc1; }
+#gameStage {
+    --tint:color-mix(in srgb,var(--ink) 10%,var(--surface));
+    --strong:color-mix(in srgb,var(--ink) 65%,var(--text));
+    container-type:inline-size;
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+html[data-mode=dark] #gameStage { --strong:color-mix(in srgb,var(--ink) 34%,white); }
+#gameStage :is(.game-shell,.game-panel,.game-shell-grid,.game-scoreboard,.game-shell-head>div,form,input,select) { min-width:0; }
+#gameStage .game-shell-head {
+    display:grid; grid-template-columns:52px minmax(0,1fr) auto; align-items:center;
+    background:var(--tint); color:var(--text); border-radius:18px;
+    padding:12px 16px; gap:12px; margin:0;
+}
+#gameStage .game-shell-head .stage-mark { width:48px; height:48px; }
+#gameStage .game-shell-head h2 { font-size:1.16rem; margin:0; color:var(--strong); }
+#gameStage .game-shell-head span { font-size:.88rem; color:var(--text); }
+#gameStage .game-shell-head .game-timer { background:var(--surface); font-variant-numeric:tabular-nums; padding:6px 10px; font-size:1.08rem; white-space:nowrap; }
+#gameStage progress { accent-color:var(--ink); width:96%; height:6px; display:block; margin:auto; }
+#gameStage .game-shell-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,26%); gap:14px; align-items:start; margin-block:16px; }
+#gameStage .game-panel { background:var(--surface); padding:clamp(10px,3cqi,24px); border-radius:16px; border:1px solid var(--border); }
+#gameStage :is(.btn,.quiz-options button,.submission-cards button,input,select) { min-height:44px; white-space:normal; line-height:1.6; max-width:100%; }
+#gameStage .btn-primary { background:var(--ink); color:white; }
+#gameStage .score-row { display:grid; grid-template-columns:auto 1fr auto; gap:8px; padding:8px; align-items:center; }
+#gameStage .score-row:first-of-type { background:var(--tint); border-radius:12px; }
+#gameStage .game-scoreboard { background:var(--surface-2); border-radius:16px; padding:12px; }
+#gameStage .game-scoreboard h3 { font-size:.9rem; margin:0 0 8px; }
+#gameStage .score-row :is(span,strong) { font-size:.86rem; }
+#gameStage .game-danger-zone { border-top:1px solid var(--border); padding-top:12px; }
+#gameStage .game-center h3 { font-size:1.18rem; }
+#gameStage .game-center { padding:22px 8px; }
+#gameStage .inline-form { display:flex; flex-wrap:wrap; gap:8px; }
+#gameStage .inline-form :is(input,select) { flex:1 1 12rem; }
+#gameStage :is(input,textarea,select) { font-size:16px; color:var(--text); background:var(--surface); }
+#gameStage :focus-visible { outline:3px solid var(--strong); outline-offset:2px; }
+[data-game=name_family] #gameStage .answer-grid { background:repeating-linear-gradient(transparent 0 44px,var(--border) 44px 45px); padding:12px 0; gap:16px; }
+[data-game=name_family] #gameStage .letter-hero { background:var(--tint); border-inline-start:6px solid var(--ink); border-radius:12px; display:flex; align-items:center; justify-content:center; gap:16px; }
+[data-game=name_family] #gameStage .letter-hero strong { font-size:2.35rem; color:var(--strong); }
+[data-game=spy] #gameStage .secret-card { background:#282033; color:white; border:2px dashed #c48789; max-width:380px; margin:12px auto; padding:32px 12px; border-radius:20px; }
+[data-game=spy] #gameStage .secret-card.danger { background:#73233a; }
+[data-game=spy] #gameStage .secret-card :is(span,p,h3) { color:white; }
+[data-game=spy] .secret-inline { border-inline-start:4px solid var(--ink); background:var(--tint); padding:12px; }
+[data-game=dowr] #gameStage .secret-word { font-size:clamp(24px,8cqi,52px); color:var(--strong); background:var(--tint); padding:20px; }
+[data-game=dowr] #gameStage .dowr-actions { display:grid; grid-template-columns:1fr 1fr; }
+[data-game=dowr] #gameStage .dowr-actions .btn-primary { grid-column:1/-1; min-height:64px; font-size:1.25rem; }
+[data-game=pantomime] #gameStage .performer-card { background:radial-gradient(ellipse at top,#953d73,#30182d); color:white; border-inline:8px double #c27793; padding:25px 10px; }
+[data-game=pantomime] #gameStage .performer-card :is(h3,p,span,.secret-word) { color:white; background:transparent; }
+[data-game=truth_dare] #gameStage .challenge-card { border-top:5px solid var(--ink); background:var(--tint); min-height:160px; display:grid; place-content:center; padding:20px; }
+[data-game=truth_dare] #gameStage .wheel { background:linear-gradient(135deg,#833ba6 50%,#15696d 50%); color:white; border:6px solid var(--surface); box-shadow:0 0 0 2px var(--ink); }
+[data-game=mafia] #gameStage :is(.night-scene,.day-scene) { border-radius:16px; padding:24px 14px; text-align:center; }
+[data-game=mafia] #gameStage .night-scene { color:white; background:radial-gradient(circle at 14% 22%,#ffe6aa 0 11px,transparent 12px),linear-gradient(135deg,#15182e,#473d73); }
+[data-game=mafia] #gameStage .day-scene { color:#563014; background:linear-gradient(135deg,#f6ce85,#ffedd2); }
+[data-game=mafia] #gameStage :is(.day-scene,.night-scene) :is(p,h3) { color:inherit; }
+[data-game=twenty_questions] #gameStage .qa-list { display:grid; gap:8px; max-height:36vh; overflow:auto; }
+[data-game=twenty_questions] #gameStage .qa-list>div { display:grid; grid-template-columns:auto 1fr auto; padding:10px; gap:8px; border-radius:16px 16px 4px; background:var(--tint); }
+[data-game=twenty_questions] #gameStage .pending-question { border:2px solid var(--ink); padding:12px; border-radius:16px; }
+[data-game=lip_reading] #gameStage .performer-card { background:var(--tint); border-radius:26px 26px 26px 4px; padding:20px; }
+[data-game=lip_reading] #gameStage .secret-word { line-height:2; font-size:1.65rem; color:var(--strong); }
+[data-game=complete_sentence] #gameStage .prompt-card { font-size:1.2rem; padding:20px; background:var(--tint); border-inline-start:4px solid var(--ink); }
+[data-game=complete_sentence] #gameStage textarea { min-height:140px; line-height:2; background:repeating-linear-gradient(var(--surface) 0 31px,var(--border) 31px 32px); }
+#gameStage .clue-frame { margin:0 0 14px; background:var(--tint); border-radius:16px; padding:14px; text-align:center; }
+#gameStage figcaption { font-size:.92rem; color:var(--strong); margin-top:10px; }
+[data-game=guess_image] #gameStage .guess-media-image { max-height:45vh; width:100%; object-fit:contain; border-radius:10px; background:var(--surface); }
+[data-game=guess_song] #gameStage .clue-frame { background:linear-gradient(145deg,#261838,#694585); padding-block:28px; }
+[data-game=guess_song] #gameStage figcaption { color:white; }
+[data-game=guess_song] #gameStage audio { width:100%; }
+[data-game=guess_movie] #gameStage .movie-clue { background:#24252c; color:#fff; border-block:6px dashed #777881; padding:24px 14px; line-height:2; }
+[data-game=quiz] #gameStage .quiz-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+[data-game=quiz] #gameStage .quiz-options button { padding:14px 10px; border-radius:16px; text-align:start; background:var(--tint); color:var(--text); }
+[data-game=quiz] #gameStage .quiz-options .selected { box-shadow:inset 0 0 0 3px var(--strong); opacity:1; }
+@container (max-width:640px) {
+    #gameStage .game-shell-grid { grid-template-columns:minmax(0,1fr); }
+    #gameStage .game-shell-head { padding:10px; gap:6px; grid-template-columns:36px minmax(0,1fr) auto; }
+    #gameStage .score-row { padding:5px; }
+    #gameStage .game-scoreboard { max-height:240px; overflow:auto; }
+    [data-game=quiz] #gameStage .quiz-options { grid-template-columns:1fr; }
+    #gameStage .inline-form>* { width:100%; }
+}
+

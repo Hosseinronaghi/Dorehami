@@ -12,7 +12,7 @@ render_header();
     <div class="eyebrow"><?= icon('sparkle') ?> یک دورهمی، چندین بازی</div>
     <h1>بازی کن، بخند،<br><span>دورهم باش</span></h1>
     <p>یک فضای فارسی، سبک و زیبا برای بازی‌های گروهی آنلاین؛ با اتاق خصوصی، دعوت دوستان، چت، رکورد و نقش‌های متنوع.</p>
-    <div class="landing-actions"><a class="btn btn-primary btn-lg" href="<?= e(url('login.php')) ?>">ورود به بازی <?= icon('chevron') ?></a><a class="btn btn-ghost btn-lg" href="<?= e(url('register.php')) ?>">ساخت حساب</a></div>
+    <div class="landing-actions" style="flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="<?= e(url('login.php')) ?>">ورود به بازی <?= icon('chevron') ?></a><a class="btn btn-ghost btn-lg" href="<?= e(url('register.php')) ?>">ساخت حساب</a><a class="btn btn-soft btn-lg" href="<?= e(url('card_scores.php')) ?>">امتیازشمار حضوری</a><a class="btn btn-soft btn-lg" href="<?= e(url('board_scores.php')) ?>">بازی‌های رومیزی</a></div>
     <div class="trust-row"><span><?= icon('shield') ?> امن و خصوصی</span><span><?= icon('wifi') ?> بدون نصب</span><span><?= icon('users') ?> مناسب موبایل و دسکتاپ</span></div>
   </div>
   <div class="landing-visual">

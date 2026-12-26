@@ -1,0 +1,85 @@
+#tabletop {
+    max-width:1000px; margin:0 auto 3rem; min-width:0; overflow-wrap:anywhere;
+    --accent:#116853; --tint:color-mix(in srgb,var(--accent) 9%,var(--surface));
+}
+#tabletop[data-kind=codes] { --accent:#4556ae; }
+#tabletop [hidden] { display:none!important; }
+#tabletop h1 { font-size:clamp(1.45rem,4vw,2rem); margin:24px 0 4px; }
+#tabletop :is(h2,h3,p) { margin:6px 0; }
+#tabletop h2 { font-size:1.2rem; }
+#tabletop h3 { font-size:1.04rem; }
+#tabletop p { font-size:.95rem; }
+#tabletop a { font-weight:650; text-decoration:underline; text-underline-offset:4px; }
+#tabletop .tt-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+#tabletop :is(button,input,select,textarea) { font:inherit; min-height:44px; min-width:0; max-width:100%; white-space:normal; }
+#tabletop :is(select,textarea,input:not([type=checkbox])) {
+    color:var(--text); border:1px solid var(--border); background:var(--surface);
+    border-radius:12px; width:100%; padding:8px 10px; font-size:16px;
+}
+#tabletop :is(button,a,textarea,select,input,summary):focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
+#tabletop :is(label,#ttView,form, .tt-box) { display:grid; gap:12px; min-width:0; }
+#tabletop label { font-size:.88rem; font-weight:650; gap:4px; }
+#tabletop .tt-tick { display:flex; align-items:center; gap:8px; }
+#tabletop .tt-tick input { width:22px; accent-color:var(--accent); }
+#tabletop :is(.tt-team,.tt-player,.tt-box,dialog), #tabletop #tableRules {
+    padding:clamp(12px,2vw,22px); background:var(--surface); color:var(--text);
+    border-radius:20px; border:1px solid var(--border); min-width:0;
+}
+#ttView { margin:14px auto; }
+#tabletop .tt-box { box-shadow:var(--shadow-sm); }
+#tabletop .tt-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:14px; min-width:0; }
+#players { display:grid; gap:12px; }
+#tabletop #players .tt-fields { grid-template-columns:minmax(0,1fr) minmax(102px,33%); }
+#tabletop .tt-games { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-block:20px; }
+#tabletop .tt-games button {
+    position:relative; isolation:isolate; overflow:hidden; border:2px solid var(--border); border-radius:20px;
+    padding:18px; text-align:start; display:grid; gap:5px; color:var(--text); background:var(--surface);
+}
+#tabletop .tt-games b { font-size:1.3rem; }
+#tabletop .tt-games span { font-size:.86rem; }
+#tabletop .tt-games button[aria-pressed=true] { background:var(--accent); color:white; border-color:var(--accent); }
+.tt-games button::after {
+    content:''; position:absolute; z-index:-1; left:-20px; top:-30px; width:128px; height:150px;
+    background:currentColor; opacity:.09; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+}
+.tt-games button[data-show=codes]::after {
+    clip-path:none; transform:rotate(18deg); background:repeating-linear-gradient(90deg,currentColor 0 22px,transparent 22px 27px);
+    mask-image:repeating-linear-gradient(0deg,black 0 22px,transparent 22px 27px);
+}
+#tabletop .btn-primary { background:var(--accent); color:white; padding:10px 16px; }
+#tabletop .btn-soft { background:var(--tint); color:var(--text); }
+#tabletop .tt-counts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#tabletop .tt-player { display:grid; gap:12px; border-block-start:5px solid var(--piece); }
+#tabletop .tt-player small:empty { display:none; }
+#tabletop .tt-team { border-inline-start:5px solid var(--piece); background:color-mix(in srgb,var(--piece) 8%,var(--surface)); }
+#tabletop .tt-team b { display:block; font-size:1.15rem; margin-top:8px; }
+#tabletop progress { width:100%; height:10px; accent-color:var(--piece); }
+#tabletop .tt-player strong::before { content:''; background:var(--piece); display:inline-block; width:13px; height:13px; border-radius:4px; margin-inline-end:6px; }
+.team-0,.piece-red { --piece:#cd4451; }
+.team-1,.piece-blue { --piece:#3d69cd; }
+.piece-orange { --piece:#e37f1e; }
+.piece-green { --piece:#2d8a68; }
+.piece-white { --piece:#b9c2d1; }
+.piece-brown { --piece:#89513e; }
+#tabletop output { font-weight:800; font-size:1.18rem; font-variant-numeric:tabular-nums; }
+#tabletop :is(.tt-win,#ttNotice:not(:empty)) { background:var(--tint); padding:12px; border-inline-start:4px solid var(--accent); border-radius:14px; }
+#tabletop #ttNotice { scroll-margin-top:90px; }
+#tabletop article { border-top:1px solid var(--border); padding-top:12px; }
+#tabletop dialog { width:min(440px,92vw); }
+#tabletop dialog::backdrop { background:#0a1020ab; backdrop-filter:blur(5px); }
+#tabletop :is(ul,ol) { padding-inline-start:22px; margin:0; }
+#tabletop li { margin-block:8px; }
+#tabletop summary { padding-block:10px; font-weight:750; cursor:pointer; }
+#tableRules { scroll-margin-top:90px; line-height:2; }
+#tableRules details { border-top:1px solid var(--border); }
+#tabletop #tableRules h3 { margin-top:20px; }
+@media(max-width:520px){
+    #tabletop .tt-games button { padding:12px; }
+    #tabletop .tt-games span { font-size:.8rem; }
+    #tabletop .tt-player .tt-counts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #tabletop .tt-row { gap:8px; }
+    #tabletop .btn { font-size:.9rem; }
+}
+
+#ttView ol[reversed] { list-style:none; padding:0; }
+#ttView ol[reversed] > li + li { border-block-start:1px solid var(--border); padding-block-start:10px; }

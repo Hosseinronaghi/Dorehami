@@ -46,6 +46,7 @@ final class MafiaGame extends AbstractGameModule
         $role=(string)($state['roles'][(string)$uid]??'spectator');
         $out['private_role']=$role;
         $out['private_investigations']=$state['investigations'][(string)$uid]??[];
+        $out['viewer_investigated'] = $role === 'detective' && isset($state['night_actions']['detective'][(string)$uid]);
         unset($out['night_actions'],$out['investigations']);
 
         if(isset($out['history'])&&is_array($out['history'])){

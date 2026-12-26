@@ -1,11 +1,38 @@
 window.GameUI=(()=>{
   const h=window.escapeHtml;
   const fd=n=>window.faDigits(n);
-  const scoreBoard=(state,players=[])=>{const names={};players.forEach(p=>names[p.user_id]=p.display_name);const rows=Object.entries(state.scores||{}).sort((a,b)=>b[1]-a[1]).map(([id,s],i)=>`<div class="score-row"><b>${fd(i+1)}</b><span>${h(names[id]||`بازیکن ${id}`)}</span><strong>${fd(s)}</strong></div>`).join('');return `<aside class="game-scoreboard"><h3>جدول امتیاز</h3>${rows||'<p class="muted">هنوز امتیازی ثبت نشده است.</p>'}</aside>`};
+  const scoreBoard=(state,players=[])=>{const names={};players.forEach(p=>names[p.user_id]=p.display_name);const rows=Object.entries(state.scores||{}).sort((a,b)=>b[1]-a[1]).map(([id,s],i,all)=>`<div class="score-row"><b>${fd(all.findIndex(row=>Number(row[1])===Number(s))+1)}</b><span>${h(names[id]||`بازیکن ${id}`)}</span><strong>${fd(s)}</strong></div>`).join('');return `<aside class="game-scoreboard"><h3>جدول امتیاز</h3>${rows||'<p class="muted">هنوز امتیازی ثبت نشده است.</p>'}</aside>`};
   const timer=(deadline,audio=false)=>deadline?`<span class="game-timer" data-deadline="${deadline}" data-countdown-audio="${audio?'1':'0'}">⏱ ${fd(Math.max(0,deadline-Math.floor(window.GameClock?.nowSeconds?.() ?? Date.now()/1000)))}</span>`:'';
   const actionButton=(label,action,payload={},cls='btn btn-primary')=>`<button class="${cls}" data-game-action="${h(action)}" data-payload='${h(JSON.stringify(payload))}'>${label}</button>`;
   const playerOptions=(players,predicate=()=>true)=>players.filter(p=>['host','assistant','player'].includes(p.room_role)&&predicate(p)).map(p=>`<option value="${p.user_id}">${h(p.display_name)}</option>`).join('');
-  const shell=(title,sub,body,state,ctx,extra='')=>`<div class="game-shell"><div class="game-shell-head"><div><span>${h(sub)}</span><h2>${h(title)}</h2></div>${timer(state.deadline||0,!!state.countdown_audio)}</div>${state.manual_winner_user_id?`<div class="alert alert-warning">برنده نهایی توسط میزبان/داور تعیین شده است.</div>`:''}<div class="game-shell-grid"><div class="game-panel">${body}</div>${scoreBoard(state,ctx.players||[])}</div>${extra}${state.rules?`<details class="game-rules"><summary>قوانین بازی</summary><p>${h(state.rules).replace(/\n/g,'<br>')}</p></details>`:''}${ctx.canControl&&state.phase!=='finished'?`<div class="game-danger-zone"><button class="btn btn-danger-outline" data-game-action="finish_game" data-payload="{}">پایان دادن به بازی و ثبت رکوردها</button></div>`:''}</div>`;
+  const artwork = {
+    name_family:'name-family', spy:'spy', dowr:'dowr', pantomime:'pantomime', truth_dare:'truth-dare',
+    mafia:'mafia', twenty_questions:'twenty', lip_reading:'lip-reading', complete_sentence:'complete',
+    guess_image:'guess-image', guess_movie:'guess-movie', guess_song:'guess-song', quiz:'quiz'
+  };
+  function progress(game,s){
+    if(game==='mafia')return [s.alive?.length, (s.alive?.length||0)+(s.dead?.length||0), 'بازیکنان زنده'];
+    if(game==='twenty_questions')return [s.questions?.length,s.max_questions,'سؤال‌های پاسخ‌داده‌شده'];
+    if(s.max_turns)return [s.turn_no,s.max_turns,'نوبت'];
+    return [s.round_no,s.max_rounds,'دور'];
+  }
+  function shell(title, sub, body, state, ctx, extra=''){
+    const [value,max,label]=progress(ctx.game,state);
+    const meter=max>0?`<progress aria-label="${label}" value="${Number(value)||0}" max="${Number(max)}"></progress>`:'';
+    const icon=artwork[ctx.game];
+    return `<div class="game-shell">
+      <div class="game-shell-head">
+        <img class="stage-mark" alt="" src="${h(window.OPG?.baseUrl||'')}/assets/icons/games/${icon}.svg">
+        <div><h2>${h(title)}</h2><span>${h(sub)}</span></div>
+        ${timer(state.deadline||0,!!state.countdown_audio)}
+      </div>${meter}
+      ${state.manual_winner_user_id?'<div class="alert alert-warning">برنده را میزبان یا داور تعیین کرده است.</div>':''}
+      <div class="game-shell-grid"><div class="game-panel">${body}</div>${scoreBoard(state,ctx.players||[])}</div>
+      ${extra}
+      ${state.rules?`<details class="game-rules"><summary>قوانین بازی</summary><p>${h(state.rules).replace(/\n/g,'<br>')}</p></details>`:''}
+      ${ctx.canControl?'<div class="game-danger-zone"><button class="btn btn-danger-outline" data-game-action="finish_game" data-payload="{}">پایان بازی و ثبت رکوردها</button></div>':''}
+    </div>`;
+  }
 
   const renderNameFamily=(s,c)=>{
     let body='';
@@ -18,9 +45,9 @@ window.GameUI=(()=>{
   };
 
   const renderSpy=(s,c)=>{
-    let body='';const role=s.private_role==='spy'?'جاسوس':'بازیکن عادی';const eligible=new Set((s.eligible_vote_ids||[]).map(Number));const voteOptions=playerOptions(c.players||[],p=>Number(p.user_id)!==Number(c.userId)&&(!eligible.size||eligible.has(Number(p.user_id))));
+    let body='';const role=s.private_role==='spy'?'جاسوس':s.private_role==='spectator'?'تماشاگر':'بازیکن عادی';const eligible=new Set((s.eligible_vote_ids||[]).map(Number));const voteOptions=playerOptions(c.players||[],p=>Number(p.user_id)!==Number(c.userId)&&(!eligible.size||eligible.has(Number(p.user_id))));
     if(s.phase==='between')body=`<div class="game-center"><h3>دور جدید جاسوس</h3><p>نقش‌ها و کلمه به‌صورت مخفی نمایش داده می‌شوند.</p>${c.canControl?actionButton('تقسیم نقش‌ها','start_round'):''}</div>`;
-    else if(s.phase==='roles')body=`<div class="secret-card ${s.private_role==='spy'?'danger':''}"><span>نقش مخفی شما</span><h3>${role}</h3><p>${s.private_role==='spy'?'کلمه را نمی‌دانی؛ از گفت‌وگوها آن را پیدا کن.':`کلمه: <strong>${h(s.private_word)}</strong>`}</p></div>${(c.canControl||c.userId===Number(s.game_master))?actionButton('شروع گفت‌وگو','start_discussion'):''}`;
+    else if(s.phase==='roles')body=`<div class="secret-card ${s.private_role==='spy'?'danger':''}"><span>نقش مخفی شما</span><h3>${role}</h3><p>${s.private_role==='spectator'?'نقش‌ها برای بازیکنان نمایش داده می‌شوند.':s.private_role==='spy'?'کلمه را نمی‌دانی؛ از گفت‌وگوها آن را پیدا کن.':`کلمه: <strong>${h(s.private_word)}</strong>`}</p></div>${(c.canControl||c.userId===Number(s.game_master))?actionButton('شروع گفت‌وگو','start_discussion'):''}`;
     else if(s.phase==='discussion')body=`<div class="secret-inline"><span>نقش: <b>${role}</b></span>${s.private_word?`<span>کلمه: <b>${h(s.private_word)}</b></span>`:''}</div><p class="game-instruction">سؤال بپرسید، پاسخ بدهید و جاسوس را شناسایی کنید.</p>${s.private_role==='spy'?`<form id="spyGuessForm" class="inline-form"><input placeholder="حدس کلمه"><button class="btn btn-primary">حدس نهایی</button></form>`:''}${(c.canControl||c.userId===Number(s.game_master))?actionButton('شروع رأی‌گیری','start_vote',{},'btn btn-soft'):''}`;
     else if(s.phase==='voting')body=`<form id="spyVoteForm" class="vote-list"><select>${voteOptions}</select><button class="btn btn-primary" ${s.viewer_voted||!voteOptions?'disabled':''}>${s.viewer_voted?'رأی ثبت شد':'ثبت رأی'}</button></form>${eligible.size?'<p class="muted">این دور فقط بین نامزدهای مساوی است.</p>':''}<p class="muted">${fd(s.vote_count||0)} رأی ثبت شده است.</p>${(c.canControl||c.userId===Number(s.game_master))?actionButton('محاسبه رأی‌ها','resolve_vote'):''}`;
     else if(s.phase==='result')body=`<div class="game-center"><h3>${s.winner==='none'?'این دور بدون رأی معتبر و بدون برنده پایان یافت':s.winner==='spies'?'جاسوس برنده شد':'بازیکنان برنده شدند'}</h3><p>کلمه این دور: <strong>${h(s.private_word||s.word)}</strong></p>${c.canControl?actionButton(s.round_no>=s.max_rounds?'پایان بازی':'دور بعد','next_round'):''}</div>`;
@@ -58,7 +85,7 @@ window.GameUI=(()=>{
   const renderPantomime=(s,c)=>{
     const performer=(c.players||[]).find(p=>Number(p.user_id)===Number(s.performer));const performerTeam=String(s.teams?.[String(s.performer)]||'');const correctOptions=playerOptions(c.players||[],p=>Number(p.user_id)!==Number(s.performer)&&(s.mode!=='team'||String(s.teams?.[String(p.user_id)]||'')===performerTeam));let body='';
     if(s.phase==='between')body=`<div class="game-center"><h3>نوبت بعدی</h3><p>اجراکننده کلمه را فقط روی دستگاه خودش می‌بیند.</p>${c.canControl?actionButton('شروع نوبت','start_turn'):''}</div>`;
-    else if(s.phase==='acting')body=`<div class="performer-card"><span>اجراکننده</span><h3>${h(performer?.display_name||'بازیکن')}</h3>${Number(c.userId)===Number(s.performer)?`<div class="secret-word">${h(s.word)}</div>`:'<p>کلمه از دیگران مخفی است.</p>'}</div>${Number(c.userId)!==Number(s.performer)?`<form id="simpleGuessForm" class="inline-form"><input placeholder="حدس کلمه"><button class="btn btn-primary">ارسال حدس</button></form>`:''}${c.canControl?`<form id="pantomimeCorrectForm" class="inline-form"><select>${correctOptions}</select><button class="btn btn-soft" ${correctOptions?'':'disabled'}>ثبت حدس درست شفاهی</button></form>${actionButton('رد کردن کلمه','pass',{},'btn btn-danger-outline')}`:''}`;
+    else if(s.phase==='acting')body=`<div class="performer-card"><span>اجراکننده</span><h3>${h(performer?.display_name||'بازیکن')}</h3>${Number(c.userId)===Number(s.performer)?`<div class="secret-word">${h(s.word)}</div>`:'<p>کلمه از دیگران مخفی است.</p>'}</div>${Number(c.userId)!==Number(s.performer)&&(s.mode!=='team'||s.teams?.[c.userId]===performerTeam)?`<form id="simpleGuessForm" class="inline-form"><input placeholder="حدس کلمه"><button class="btn btn-primary">ارسال حدس</button></form>`:''}${c.canControl?`<form id="pantomimeCorrectForm" class="inline-form"><select>${correctOptions}</select><button class="btn btn-soft" ${correctOptions?'':'disabled'}>ثبت حدس درست شفاهی</button></form>${actionButton('رد کردن کلمه','pass',{},'btn btn-danger-outline')}`:''}`;
     else if(s.phase==='result')body=`<div class="game-center"><h3>کلمه: ${h(s.word)}</h3>${c.canControl?actionButton('نوبت بعد','start_turn'):''}</div>`;
     else body='<div class="game-center"><h3>پانتومیم پایان یافت</h3></div>';
     return shell('پانتومیم',`نوبت ${fd(s.turn_no||0)} از ${fd(s.max_turns)}`,body,s,c);
@@ -83,7 +110,7 @@ window.GameUI=(()=>{
     else if(s.phase==='day_manual')body=c.canControl?`<div class="game-instruction">نتیجه رأی‌گیری حضوری یا گفت‌وگوی گروه را ثبت کنید.</div><form id="mafiaManualForm" class="inline-form"><select><option value="0">کسی حذف نشد</option>${targets}</select><button class="btn btn-primary">ثبت نتیجه</button></form>`:'<div class="game-center"><h3>گرداننده در حال ثبت نتیجه است</h3></div>';
     else if(s.phase==='day_result')body=`<div class="game-center"><h3>${h(s.last_event)}</h3>${c.canControl?actionButton('شروع شب بعد','advance'):''}</div>`;
     else body=`<div class="game-center"><h3>${s.winner==='mafia'?'مافیا برنده شد':s.winner==='citizens'?'شهروندان برنده شدند':'بازی پایان یافت'}</h3></div>`;
-    return shell('مافیا',`روز ${fd(s.day||0)} · ${h(roleFa[s.private_role]||'تماشاگر')}`,body,s,c,`<div class="alive-strip"><span>بازیکنان زنده: ${fd((s.alive||[]).length)}</span><span>حذف‌شده: ${fd((s.dead||[]).length)}</span></div>`);
+    return shell('مافیا',`روز ${fd(s.day||0)} · ${roleFa[s.private_role]||'تماشاگر'}`,body,s,c,`<div class="alive-strip"><span>بازیکنان زنده: ${fd((s.alive||[]).length)}</span><span>حذف‌شده: ${fd((s.dead||[]).length)}</span></div>`);
   };
 
   const renderTwenty=(s,c)=>{let body='';
@@ -116,14 +143,15 @@ window.GameUI=(()=>{
       if(x.clue_type==='image')media=`<img class="guess-media-image" src="${h(window.OPG.baseUrl+'/'+x.media_path)}" alt="تصویر بازی">`;
       else if(x.clue_type==='audio')media=`<audio class="guess-audio" controls autoplay src="${h(window.OPG.baseUrl+'/'+x.media_path)}"></audio>`;
       else media=`<div class="movie-clue ${x.clue_type==='emoji'?'emoji':''}">${h(x.clue||'')}</div>`;
-      body=`${media}<form id="simpleGuessForm" class="inline-form"><input placeholder="پاسخ شما"><button class="btn btn-primary">ارسال حدس</button></form>${c.canControl?actionButton('نمایش پاسخ','reveal',{},'btn btn-danger-outline'):''}`;
+      const goal=game==='guess_song'?({title:'نام آهنگ',artist:'نام خواننده',either:'نام آهنگ یا خواننده'}[s.answer_mode]||'نام آهنگ'):game==='guess_movie'?'نام فیلم':'پاسخ تصویر';
+      body=`<figure class="clue-frame">${media}<figcaption>${goal}</figcaption></figure><form id="simpleGuessForm" class="inline-form"><input placeholder="پاسخ شما"><button class="btn btn-primary">ارسال حدس</button></form>${c.canControl?actionButton('نمایش پاسخ','reveal',{},'btn btn-danger-outline'):''}`;
     }else if(s.phase==='result')body=`<div class="game-center"><h3>پاسخ: ${h(s.answer)}</h3>${game==='guess_song'&&s.content?.artist?`<p>خواننده: <strong>${h(s.content.artist)}</strong></p>`:''}${c.canControl?actionButton('مرحله بعد','start_round'):''}</div>`;else body='<div class="game-center"><h3>بازی پایان یافت</h3></div>';
     return shell(titles[game],`مرحله ${fd(s.round_no||0)} از ${fd(s.max_rounds)}`,body,s,c);
   };
 
   const renderQuiz=(s,c)=>{let body='';
     if(s.phase==='between')body=`<div class="game-center"><h3>سؤال بعدی</h3>${c.canControl?actionButton('نمایش سؤال','start_question'):''}</div>`;
-    else if(s.phase==='question')body=`<div class="quiz-question"><h3>${h(s.question)}</h3><div class="quiz-options">${Object.entries(s.options||{}).map(([k,v])=>`<button data-game-action="answer" data-payload='${h(JSON.stringify({option:k}))}' ${s.viewer_answer?'disabled':''} class="${s.viewer_answer===k?'selected':''}"><b>${h(k.toUpperCase())}</b><span>${h(v)}</span></button>`).join('')}</div></div>${s.viewer_answer?'<p class="muted">پاسخ شما ثبت شد.</p>':''}${c.canControl?actionButton('نمایش پاسخ','reveal',{},'btn btn-soft'):''}`;
+    else if(s.phase==='question')body=`<div class="quiz-question"><h3>${h(s.question)}</h3><div class="quiz-options">${Object.entries(s.options||{}).map(([k,v])=>`<button data-game-action="answer" data-payload='${h(JSON.stringify({option:k}))}' ${s.viewer_answer!=null?'disabled':''} class="${String(s.viewer_answer)===k?'selected':''}"><b>${h(k.toUpperCase())}</b><span>${h(v)}</span></button>`).join('')}</div></div>${s.viewer_answer!=null?'<p class="muted">پاسخ شما ثبت شد.</p>':''}${c.canControl?actionButton('نمایش پاسخ','reveal',{},'btn btn-soft'):''}`;
     else if(s.phase==='result')body=`<div class="game-center"><h3>پاسخ درست: ${h(s.options?.[s.correct]||s.correct)}</h3><div class="quiz-result-counts">${Object.entries(s.options||{}).map(([key,label])=>`<div class="${key===s.correct?'correct':''}"><span>${h(label)}</span><strong>${fd(s.option_counts?.[key]||0)} انتخاب</strong></div>`).join('')}</div>${c.canControl?actionButton('سؤال بعدی','start_question'):''}</div>`;else body='<div class="game-center"><h3>کوییز پایان یافت</h3></div>';
     return shell('کوییز',`سؤال ${fd(s.round_no||0)} از ${fd(s.max_rounds)}`,body,s,c);
   };
@@ -136,13 +164,30 @@ window.GameUI=(()=>{
     const teams=Object.entries(s.team_scores||{}).map(([id,score])=>({id,name:teamNames[id]||id,score:Number(score||0)})).sort((a,b)=>b.score-a.score);
     const dowrRanking=game==='dowr'&&Array.isArray(s.result_ranking)?s.result_ranking:[];
     if(game==='dowr'&&dowrRanking.length&&dowrRanking[0].type==='player'){const rankIndex=new Map(dowrRanking.map((row,index)=>[Number(row.id),index]));scores=scores.sort((a,b)=>(rankIndex.get(a.id)??9999)-(rankIndex.get(b.id)??9999));}
-    const best=scores[0]||null;
-    const winnerTeam=game==='dowr'&&dowrRanking.length&&dowrRanking[0].type==='team' ? (teams.find(t=>String(t.id)===String(dowrRanking[0].id))||null) : (teams[0]||null);
-    const rows=scores.map((x,i)=>`<div class="summary-score-row"><b>${fd(i+1)}</b><span>${h(x.name)}</span><strong>${fd(x.score)}</strong></div>`).join('');
-    const teamRows=teams.map((x,i)=>`<div class="summary-score-row team"><b>${fd(i+1)}</b><span>${h(x.name)}</span><strong>${fd(x.score)}</strong></div>`).join('');
+    const manual=Number(s.manual_winner_user_id||0);
+    const winners=manual ? scores.filter(x=>x.id===manual) :
+      game==='mafia' && (!s.winner || s.winner==='manual') ? [] :
+      dowrRanking.length ? scores.filter(x=>dowrRanking.some(r=>r.rank===1 && r.type==='player' && Number(r.id)===x.id)) :
+      scores.filter(x=>x.score===scores[0].score);
+    const best=winners.length?{name:winners.map(x=>x.name).join('، '),score:winners[0].score}:null;
+    const caption=manual?'برنده به انتخاب داور':winners.length>1?'برندگان مشترک':'برنده';
+    const topTeams=manual ? [] : dowrRanking.length ?
+      teams.filter(t=>dowrRanking.some(r=>r.rank===1 && r.type==='team' && String(r.id)===t.id)) :
+      teams.filter(t=>t.score===teams[0].score);
+    const winnerTeam=topTeams.length?{name:topTeams.map(t=>t.name).join('، '),score:topTeams[0].score}:null;
+    function standing(list,team){
+      return list.map(x=>{
+        const rank=list.findIndex(row=>row.score===x.score)+1;
+        const order=dowrRanking.find(r=>r.type===(team?'team':'player') && String(r.id)===String(x.id));
+        const position=manual ? (x.id===manual ? 1 : Math.max(2,rank)) : order?.rank||rank;
+        return `<div class="summary-score-row ${team?'team':''}"><b>${fd(position)}</b><span>${h(x.name)}</span><strong>${fd(x.score)}</strong></div>`;
+      }).join('');
+    }
+    const rows=standing(scores,false);
+    const teamRows=standing(teams,true);
     const dowrStats=game==='dowr'?(()=>{const hist=s.history||[];const correct={};hist.forEach(x=>{const p=String(x.performer||0);if(x.result==='correct')correct[p]=(correct[p]||0)+1;});const top=Object.entries(correct).sort((a,b)=>b[1]-a[1])[0];const first=dowrRanking[0];const ranking=dowrRanking.map(r=>`<div class="summary-score-row team"><b>${fd(r.rank)}</b><span>${h(r.type==='team'?(teamNames[String(r.id)]||String(r.id)):(names[String(r.id)]||`بازیکن ${r.id}`))}</span><strong>${fd(r.time)} ثانیه · ${fd(r.correct)} درست · ${fd(r.passes)} رد</strong></div>`).join('');return `<div class="summary-highlights"><div><span>معیار اول نتیجه</span><strong>کمترین زمان</strong></div><div><span>زمان تیم/بازیکن اول</span><strong>${first?fd(first.time)+' ثانیه':'—'}</strong></div><div><span>بیشترین جواب درست</span><strong>${top?h(names[top[0]]||'—'):'—'}${top?` · ${fd(top[1])}`:''}</strong></div></div>${ranking?`<section class="summary-section"><h3>رتبه‌بندی دور بر اساس زمان</h3>${ranking}</section>`:''}`})():'';
-    const shareText=`${winnerTeam?`تیم برنده: ${winnerTeam.name}`:best?`برنده: ${best.name}`:'بازی تمام شد'}${best?` | بهترین بازیکن: ${best.name}`:''}`;
-    return `<div class="game-summary"><div class="summary-confetti">🎉</div><h2>خسته نباشید، بازی تموم شد!</h2><p>نتیجه نهایی ثبت شد. می‌توانید امتیازها را ببینید یا دوباره بازی کنید.</p><div class="summary-hero-grid">${winnerTeam?`<article><span>🏆 تیم برنده</span><strong>${h(winnerTeam.name)}</strong><small>${fd(winnerTeam.score)} امتیاز</small></article>`:''}${best?`<article><span>⭐ بهترین بازیکن</span><strong>${h(best.name)}</strong><small>${fd(best.score)} امتیاز</small></article>`:''}</div>${dowrStats}${teamRows?`<section class="summary-section"><h3>امتیاز تیم‌ها</h3>${teamRows}</section>`:''}<section class="summary-section"><h3>امتیاز بازیکنان</h3>${rows||'<p class="muted">امتیازی ثبت نشده است.</p>'}</section><div class="summary-actions">${c.isHost?'<button class="btn btn-primary" data-summary-action="restart">بازی دوباره</button>':''}<button class="btn btn-soft" data-summary-action="room">بازگشت به اتاق</button><button class="btn btn-ghost" data-summary-action="dashboard">پیشخوان</button><button class="btn btn-ghost" data-summary-action="share" data-share-text="${h(shareText)}">اشتراک نتیجه</button></div></div>`;
+    const shareText=winnerTeam?`تیم برنده: ${winnerTeam.name}`:best?`${caption}: ${best.name}`:'بازی بدون برنده پایان یافت';
+    return `<div class="game-summary"><div class="summary-confetti">🎉</div><h2>خسته نباشید، بازی تموم شد!</h2><p>نتیجه نهایی ثبت شد. می‌توانید امتیازها را ببینید یا دوباره بازی کنید.</p>${!best&&!winnerTeam?'<p>برنده‌ای تعیین نشد.</p>':''}<div class="summary-hero-grid">${winnerTeam?`<article><span>🏆 تیم برنده</span><strong>${h(winnerTeam.name)}</strong><small>${fd(winnerTeam.score)} امتیاز</small></article>`:''}${best?`<article><span>${caption}</span><strong>${h(best.name)}</strong><small>${fd(best.score)} امتیاز</small></article>`:''}</div>${dowrStats}${teamRows?`<section class="summary-section"><h3>امتیاز تیم‌ها</h3>${teamRows}</section>`:''}<section class="summary-section"><h3>امتیاز بازیکنان</h3>${rows||'<p class="muted">امتیازی ثبت نشده است.</p>'}</section><div class="summary-actions">${c.isHost?'<button class="btn btn-primary" data-summary-action="restart">بازی دوباره</button>':''}<button class="btn btn-soft" data-summary-action="room">بازگشت به اتاق</button><button class="btn btn-ghost" data-summary-action="dashboard">پیشخوان</button><button class="btn btn-ghost" data-summary-action="share" data-share-text="${h(shareText)}">اشتراک نتیجه</button></div></div>`;
   };
 
   const activeTimers=new Set();
@@ -169,10 +214,32 @@ window.GameUI=(()=>{
     for(const id of activeTimers)clearInterval(id);activeTimers.clear();
     const s=gameState.state||{},game=gameState.game;ctx.players=ctx.players||window.__ROOM_MEMBERS||[];
     const send=ctx.action;
-    ctx={...ctx,action:(action,payload={})=>send(action,{...payload,_session_id:gameState.session_id,_expected_revision:gameState.revision,_action_scope:gameState.action_scope,turn_no:s.turn_no,qid:s.pending_question?.qid})};
+    ctx={...ctx,game,action:(action,payload={})=>send(action,{...payload,_session_id:gameState.session_id,_expected_revision:gameState.revision,_action_scope:gameState.action_scope,turn_no:s.turn_no,qid:s.pending_question?.qid})};
     let html=s.phase==='finished'?gameSummary(s,ctx,game):({name_family:renderNameFamily,spy:renderSpy,dowr:renderDowr,pantomime:renderPantomime,truth_dare:renderTruth,mafia:renderMafia,twenty_questions:renderTwenty,lip_reading:renderLip,complete_sentence:renderComplete,quiz:renderQuiz}[game]||((s,c)=>renderMedia(s,c,game)))(s,ctx);
     const paused=gameState.status==='paused';if(paused)html='<div class="game-paused-banner" role="status"><strong>بازی متوقف است</strong><span>تایمر فریز شده؛ میزبان یا داور می‌تواند ادامه دهد.</span></div>'+html;
-    root.classList.remove('is-waiting');root.classList.toggle('is-paused',paused);root.innerHTML=html;bind(root,ctx);if(paused)root.querySelectorAll('[data-game-action],input,textarea,select').forEach(el=>el.disabled=true);
+    root.classList.remove('is-waiting');root.classList.toggle('is-paused',paused);const scope=[gameState.session_id,game,s.phase,s.round_no,s.turn_no,s.day].join('/');
+    const audio=root.dataset?.draftScope===scope ? root.querySelector('audio.guess-audio') : null;
+    const resumeAudio=audio && !audio.paused && !audio.ended;
+    if(root.dataset){root.dataset.draftScope=scope;root.dataset.phase=s.phase;}
+    root.innerHTML=html;
+    const replacement=root.querySelector('audio.guess-audio');
+    if(audio && replacement && audio.src===replacement.src){
+      replacement.replaceWith(audio);
+      if(resumeAudio && !paused)audio.play().catch(()=>{});
+    }
+    bind(root,ctx);
+    if(gameState.member_role==='spectator'){
+      root.querySelectorAll('form,[data-game-action]').forEach(node=>node.remove());
+    }
+    if(s.viewer_investigated)root.querySelector('#mafiaNightForm')?.replaceWith('استعلام این شب ثبت شد.');
+    const limit=game==='twenty_questions'?3:5;
+    const used=Number(game==='twenty_questions'?s.viewer_guess_attempts:s.viewer_attempts)||0;
+    const guesses=root.querySelector('#simpleGuessForm, #twentyGuessForm');
+    if(guesses){
+      if(used>=limit)guesses.replaceWith('فرصت‌های حدس شما تمام شد.');
+      else guesses.querySelector('button').textContent=`حدس · ${fd(limit-used)} فرصت`;
+    }
+    if(paused)root.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);
   }
   return {render};
 })();

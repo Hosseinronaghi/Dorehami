@@ -1,4 +1,4 @@
-const CACHE='opg-static-v3.3.0-rc2';
+const CACHE='opg-static-v3.4.0-rc1';
 const STATIC_RE=/\.(?:css|js|svg|png|webp|jpg|jpeg|gif|woff2?)$/i;
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('opg-static-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));

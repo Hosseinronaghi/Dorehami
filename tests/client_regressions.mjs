@@ -18,3 +18,18 @@ vm.runInNewContext(await readFile(file('assets/js/create-room.js'),'utf8'),{docu
 let prevented=false;events.submit({preventDefault(){prevented=true;}});assert.equal(prevented,false);assert.equal(submitButton.disabled,true);
 events.submit({preventDefault(){prevented=true;}});assert.equal(prevented,true);
 console.log('PASS — captured session/revision/question context and room form double-submit guard.');
+
+const roomSource=await readFile(file('assets/js/room.js'),'utf8');
+const field={form:{id:'guess'},name:'word',value:'پاسخ'};
+const stage={dataset:{draftScope:'1/quiz/playing/1'},contains:()=>false,querySelectorAll:()=>[field]};
+const drafts={stage,document:{activeElement:null}};
+vm.runInNewContext(roomSource.slice(roomSource.indexOf('  function formSnapshot'),roomSource.indexOf('  function schedulePoll')),drafts);
+const saved=drafts.formSnapshot();
+field.value='';
+drafts.restoreSnapshot(saved);
+assert.equal(field.value,'پاسخ');
+stage.dataset.draftScope='1/quiz/playing/2';
+field.value='';
+drafts.restoreSnapshot(saved);
+assert.equal(field.value,'');
+console.log('PASS — drafts survive only in the same scope.');

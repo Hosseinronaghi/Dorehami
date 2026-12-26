@@ -28,9 +28,9 @@ for(const file of required)check(`required file: ${file}`,await exists(file));
 const config=await text('config/config.php');
 const version=JSON.parse(await text('version.json'));
 const packageInfo=JSON.parse(await text('opg-package.json'));
-check('application version',/APP_VERSION\s*=\s*'3\.3\.0-rc2'/.test(config));
-check('version.json',version.version==='3.3.0-rc2'&&version.db_version==='3.3.0-rc2');
-check('package version',packageInfo.version==='3.3.0-rc2'&&packageInfo.min_version==='3.2.1');
+check('application version',/APP_VERSION\s*=\s*'3\.4\.0-rc1'/.test(config));
+check('version.json',version.version==='3.4.0-rc1'&&version.db_version==='3.4.0-rc1');
+check('package version',packageInfo.version==='3.4.0-rc1'&&packageInfo.min_version==='3.3.0-rc2');
 check('production debug disabled',/APP_DEBUG\s*=\s*false/.test(config));
 check('no predictable fallback secret',/define\('APP_SECRET',\s*''\)/.test(config));
 
@@ -87,7 +87,7 @@ for(const [packName,packSql] of [['core',corePack],['dowr',dowrPack]]){
   const identities=[...packSql.matchAll(/\('([^']*)','([^']*)','((?:[^']|'')*)'/g)].map(match=>`${match[1]}\u0000${match[2]}\u0000${match[3]}`);
   check(`no duplicate identity inside ${packName} content pack`,new Set(identities).size===identities.length);
 }
-const expectedInstall=[`-- Online Party Games 3.3.0-rc2 — generated canonical install\n-- Sources: ${sourceSql.join(', ')}\n`,...await Promise.all(sourceSql.map(async file=>(await text(file)).trimEnd()+'\n'))].join('\n');
+const expectedInstall=[`-- Online Party Games 3.4.0-rc1 — generated canonical install\n-- Sources: ${sourceSql.join(', ')}\n`,...await Promise.all(sourceSql.map(async file=>(await text(file)).trimEnd()+'\n'))].join('\n');
 check('canonical install SQL',(await text('sql/install.sql'))===expectedInstall);
 const mediaPattern=/"media_path":"(assets\/[^"]+)"/g;
 for(const sqlFile of ['sql/seeds.sql','sql/content_pack_core_3_0_0.sql','sql/content_pack_media_3_3_0.sql','sql/content_pack_extra_3_3_0.sql']){const sql=await text(sqlFile);for(const match of sql.matchAll(mediaPattern))check(`seeded media exists: ${match[1]}`,await exists(match[1]));}
@@ -103,7 +103,7 @@ check('maintenance keeps admin login reachable',bootstrap.includes("$maintenance
 check('session secret enforced',bootstrap.includes('strlen((string)APP_SECRET) < 32'));
 
 for(const file of allFiles.filter(file=>file.endsWith('.js')||file.endsWith('.mjs'))){const run=spawnSync(process.execPath,['--check',path.join(root,file)],{encoding:'utf8'});check(`JavaScript syntax: ${file}`,run.status===0,(run.stderr||run.stdout).trim());}
-for(const file of ['tests/action_intents.mjs','tests/client_regressions.mjs']){
+for(const file of ['tests/action_intents.mjs','tests/client_regressions.mjs','tests/card_scores.cjs','tests/table_scores.cjs']){
   const run=spawnSync(process.execPath,[path.join(root,file)],{encoding:'utf8'});
   check(`JavaScript behavior: ${file}`,run.status===0,(run.stderr||run.stdout).trim());
 }
@@ -113,11 +113,11 @@ check('no private config in release',!allFiles.includes('config/local.php'));
 check('no environment file',!allFiles.some(file=>file==='.env'||file.startsWith('.env.')));
 check('no legacy release tests',!allFiles.some(file=>/tests\/(?:legacy_|.*2_2_|.*2_3_)/.test(file)));
 
-const manifest=JSON.parse(await text('build-manifest.json'));check('manifest metadata',manifest.version==='3.3.0-rc2'&&manifest.algorithm==='sha256');
+const manifest=JSON.parse(await text('build-manifest.json'));check('manifest metadata',manifest.version==='3.4.0-rc1'&&manifest.algorithm==='sha256');
 const actual=allFiles.filter(file=>file!=='build-manifest.json');const listed=manifest.files.map(entry=>entry.path).sort();
 check('manifest has exact file set',JSON.stringify(actual)===JSON.stringify(listed));
 for(const entry of manifest.files){const data=await readFile(path.join(root,entry.path));check(`manifest hash: ${entry.path}`,entry.size===data.length&&entry.sha256===sha(data));}
 
-const summary={version:'3.3.0-rc2',generated_at:'2026-11-05T00:00:00Z',status:'pass',checks:results.length,executed_behavior_tests:['tests/action_intents.mjs','tests/client_regressions.mjs'],not_executed:['PHP syntax/runtime: interpreter unavailable','MySQL installation, migration, concurrency and snapshot restore: server unavailable','Real browser/mobile acceptance: browser executable unavailable'],limitations:['Static checks and Node behavior tests do not prove PHP/MySQL or real-browser correctness. Run docs/RELIABILITY_TESTS_FA.md on staging.']};
-if(process.argv.includes('--report'))await writeFile(path.join(root,'tests/release_report_3_2_0.json'),JSON.stringify(summary,null,2)+'\n','utf8');
+const summary={version:version.version,generated_at:version.built_at,status:'pass',checks:results.length,executed_behavior_tests:['tests/action_intents.mjs','tests/client_regressions.mjs','tests/card_scores.cjs','tests/table_scores.cjs'],not_executed:['PHP runtime and syntax','MySQL installation, migration, concurrency and snapshot restore','Browser/mobile acceptance'],limitations:['Static checks and Node behavior tests do not prove PHP/MySQL or real-browser correctness. Run docs/RELIABILITY_TESTS_FA.md on staging.']};
+if(process.argv.includes('--report'))await writeFile(path.join(root,'tests/release_report_3_4_0_rc1.json'),JSON.stringify(summary,null,2)+'\n','utf8');
 console.log(`PASS — ${results.length} static release checks.`);
