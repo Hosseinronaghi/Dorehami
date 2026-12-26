@@ -1,8 +1,0 @@
-<?php
-declare(strict_types=1);
-require_once __DIR__ . '/includes/bootstrap.php';require_once __DIR__ . '/includes/layout.php';$user=require_login();
-$stmt=db()->prepare('SELECT u.id,u.display_name,u.username,u.avatar_path,u.last_login_at,pm.message,pm.created_at,pm.is_read,pm.sender_user_id FROM users u JOIN friendships f ON f.status="accepted" AND ((f.user_id=? AND f.friend_user_id=u.id) OR (f.friend_user_id=? AND f.user_id=u.id)) JOIN private_messages pm ON pm.id=(SELECT p2.id FROM private_messages p2 WHERE (p2.sender_user_id=? AND p2.receiver_user_id=u.id) OR (p2.receiver_user_id=? AND p2.sender_user_id=u.id) ORDER BY p2.id DESC LIMIT 1) WHERE NOT EXISTS(SELECT 1 FROM user_blocks ub WHERE (ub.blocker_user_id=? AND ub.blocked_user_id=u.id) OR (ub.blocker_user_id=u.id AND ub.blocked_user_id=?)) ORDER BY pm.id DESC');$stmt->execute([$user['id'],$user['id'],$user['id'],$user['id'],$user['id'],$user['id']]);$chats=$stmt->fetchAll();
-render_header('پیام‌ها','messages');page_heading('پیام‌های خصوصی','گفت‌وگوهای مستقیم فقط بین کاربران نمایش داده می‌شود.','<a class="btn btn-soft" href="'.e(url('friends.php')).'">'.icon('users').' دوستان</a>');
-?>
-<div class="conversation-list"><?php foreach($chats as $c): ?><a class="conversation-card <?= !$c['is_read']&&(int)$c['sender_user_id']!==(int)$user['id']?'unread':'' ?>" href="<?= e(url('private_chat.php?user='.$c['id'])) ?>"><?= avatar($c,'avatar') ?><div><div><strong><?= e($c['display_name']) ?></strong><time><?= e(time_ago($c['created_at'])) ?></time></div><p><?= e(mb_substr($c['message'],0,90)) ?></p></div><?= icon('chevron') ?></a><?php endforeach; ?><?php if(!$chats) empty_state('هنوز پیامی نداری','از صفحه دوستان یک گفت‌وگوی خصوصی شروع کن.','message'); ?></div>
-<?php render_footer('messages'); ?>

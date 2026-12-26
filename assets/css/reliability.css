@@ -1,9 +1,0 @@
-.room-code-card{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;padding:.7rem 1rem;margin-bottom:.8rem;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text)}
-.room-code-card strong{font-size:1.35rem;letter-spacing:.16em;font-variant-numeric:tabular-nums}
-.password-toggle{position:static;flex:none;min-width:48px;min-height:44px;border:0;background:transparent;color:var(--text);font:inherit;font-size:.8rem;cursor:pointer}
-.input-wrap.has-password-toggle{display:flex;align-items:center}
-.input-wrap.has-password-toggle input{flex:1;min-width:0}
-[aria-busy="true"]{cursor:progress}
-.game-panel[aria-busy="true"] button,.game-stage[aria-busy="true"] button{opacity:.65}
-@media(pointer:coarse){.icon-btn,.mini-score,.sticker-toggle,.quick-guide-close{min-width:44px;min-height:44px}.member-card small,.field-help,.event-item time,.chat-message time{font-size:12px}}
-@media(prefers-reduced-motion:reduce){[aria-busy="true"]{animation:none}}

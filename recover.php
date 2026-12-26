@@ -1,9 +1,0 @@
-<?php
-declare(strict_types=1);
-require_once __DIR__.'/includes/bootstrap.php';require_once __DIR__.'/includes/layout.php';
-if(current_user())redirect('account_security.php');$error='';$done=false;
-if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();try{(new RecoveryService())->reset((string)($_POST['username']??''),(string)($_POST['recovery_code']??''),(string)($_POST['new_password']??''));$done=true;}catch(Throwable $e){$error=public_error($e);}}
-render_header('بازیابی رمز');
-?>
-<section class="auth-layout"><div class="auth-visual"><a class="landing-brand" href="<?=e(url())?>"><span class="brand-mark"><?=icon('games')?></span><span><?=e(APP_NAME)?></span></a><h1>بازیابی امن حساب</h1><p>از کد بازیابی یک‌بارمصرفی که قبلاً در امنیت حساب ساخته‌ای استفاده کن.</p><img src="<?=e(asset('illustrations/login.svg'))?>" alt=""></div><div class="auth-card"><div class="auth-head"><h2>رمز جدید</h2><p>کد بازیابی پس از استفاده باطل می‌شود.</p></div><?php if($done):?><div class="alert alert-success">رمز با موفقیت تغییر کرد. همه نشست‌های قبلی باطل شدند.</div><a class="btn btn-primary btn-block" href="<?=e(url('login.php'))?>">ورود</a><?php else:?><?php if($error):?><div class="alert alert-error"><?=e($error)?></div><?php endif;?><form method="post" class="form-stack"><?=csrf_field()?><label class="field"><span>نام کاربری</span><input name="username" required autocomplete="username"></label><label class="field"><span>کد بازیابی</span><input name="recovery_code" required autocomplete="one-time-code" placeholder="ABCD-EF12-3456-7890"></label><label class="field"><span>رمز جدید (حداقل <?=fa_digits(PASSWORD_MIN_LENGTH)?> کاراکتر)</span><input type="password" name="new_password" minlength="<?=PASSWORD_MIN_LENGTH?>" required autocomplete="new-password"></label><button class="btn btn-primary btn-block">تغییر رمز</button></form><?php endif;?></div></section>
-<?php render_footer();?>
